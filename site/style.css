@@ -83,7 +83,16 @@ h1 { font: 400 clamp(34px, 3.6vw, 46px)/1.1 var(--serif); letter-spacing: -.025e
 h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02em; }
 .lead { margin-top: 22px; font-size: 17px; max-width: 62ch; }
 .lead + .lead { margin-top: 12px; color: var(--muted); }
-.lead a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.lead a { position: relative; color: var(--ink); white-space: nowrap; }
+/* a pencil line, not an underline: an SVG stroke used as a mask so it takes the theme's blue */
+.lead a::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: -7px; height: 9px; background: var(--blue);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.8'/%3E%3C/filter%3E%3Cg filter='url(%23g)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3 6.2C38 3.4 74 7.6 112 5.1S172 3.8 197 5.7' stroke-width='2.3'/%3E%3Cpath d='M10 7.6C62 5.5 118 8 191 6.2' stroke-width='1.1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.8'/%3E%3C/filter%3E%3Cg filter='url(%23g)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3 6.2C38 3.4 74 7.6 112 5.1S172 3.8 197 5.7' stroke-width='2.3'/%3E%3Cpath d='M10 7.6C62 5.5 118 8 191 6.2' stroke-width='1.1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: sketch .8s .5s cubic-bezier(.6, .1, .2, 1) both;
+}
+.lead a:hover::after { animation: resketch .45s cubic-bezier(.6, .1, .2, 1) both; } /* new name = the animation restarts */
+@keyframes sketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes resketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 3px; font-size: 14.5px; font-weight: 500; border: 1px solid var(--line-2); background: var(--card); cursor: pointer; white-space: nowrap; transition: border-color .15s, transform .15s; }
 .btn:hover { border-color: var(--faint); }
