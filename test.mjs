@@ -1,6 +1,6 @@
 // node test.mjs — if this goes quiet, everything passed. Silence is golden.
 import assert from 'node:assert/strict'
-import { isClaimed, kindsOf } from './crawl.mjs'
+import { isClaimed, isBusy, kindsOf } from './crawl.mjs'
 import { esc, filter, topLangs, ago } from './site/app.js'
 
 // dibs detection
@@ -8,6 +8,11 @@ for (const body of ['Can I work on this?', "I'd like to work on this one", 'plea
   assert.ok(isClaimed([{ body }]), body)
 for (const body of ['This is broken on Windows', 'Is anyone working on this?', 'Thanks for the report!'])
   assert.ok(!isClaimed([{ body }]), body)
+
+// busy labels
+assert.ok(isBusy(['bug', 'status: in progress']))
+assert.ok(isBusy(["won't fix"]))
+assert.ok(!isBusy(['good first issue', 'progress bar']))
 
 // label sniffing
 assert.deepEqual(kindsOf(['Good First Issue 🚀']), ['first'])
@@ -27,6 +32,9 @@ assert.deepEqual(filter(issues, { lang: 'Go' }).map(i => i.r), ['a/b'])
 assert.deepEqual(filter(issues, { q: 'readme typo' }).map(i => i.r), ['a/b'])
 assert.deepEqual(filter(issues, { kind: 'first' }).map(i => i.r), ['c/d'])
 assert.deepEqual(filter(issues, { sort: 'quiet' }).map(i => i.c), [0, 3])
+// newest mixes repos: a/b's second issue waits until c/d has had a turn
+const mixed = [...issues, { ...issues[1], t: 'c/d again', d: '2026-01-04' }]
+assert.deepEqual(filter(mixed).map(i => i.r), ['c/d', 'a/b', 'c/d'])
 
 // language share: forks ignored, aliases folded, recent code counts double
 const now = Date.parse('2026-06-01')

@@ -24,6 +24,8 @@ export const kindsOf = labels => {
 // ponytail: regex over the last 5 comments, swap for a classifier if it misfires a lot
 const DIBS = /\b(assign (it |this )?(to )?me|i('| a)?m (working|on it)|i('d| would) (like|love) to (work|take|contribute|fix)|can i (work|take|pick)|let me (work|take|try)|i'?ll take (this|it))\b/i
 export const isClaimed = comments => comments.some(c => DIBS.test(c.body))
+// labels that mean "taken" or "don't bother", whatever the comments say
+export const isBusy = labels => labels.some(l => /in.?progress|claimed|assigned|\bwip\b|blocked|on.?hold|duplicate|wont.?fix|won't fix|invalid|stale/i.test(l))
 
 export const slim = n => {
   const g = n.labels.nodes.map(x => [x.name, x.color])
@@ -102,7 +104,7 @@ async function main() {
           const r = n.repository.nameWithOwner
           if ((perRepo[r] = (perRepo[r] ?? 0) + 1) > PER_REPO) continue
           const issue = slim(n)
-          if (issue.k.length) { byUrl.set(n.url, issue); kept++ }
+          if (issue.k.length && !isBusy(issue.g.map(g => g[0]))) { byUrl.set(n.url, issue); kept++ }
         }
         if (!page.pageInfo.hasNextPage) break
         after = page.pageInfo.endCursor

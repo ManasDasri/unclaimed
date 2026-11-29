@@ -3,70 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unclaimed: open source issues nobody's grabbed yet</title>
-<meta name="description" content="Thousands of open GitHub issues with no assignee, no linked PR and no 'can I take this?' in the comments. Find your first (or fiftieth) open source contribution.">
+<title>unclaimed: open source issues nobody has claimed yet</title>
+<meta name="description" content="Thousands of open GitHub issues with no assignee, no linked PR and nobody calling dibs in the comments. Find your first (or fiftieth) open source contribution.">
 <meta property="og:title" content="unclaimed">
-<meta property="og:description" content="Open source issues nobody's grabbed yet.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<meta property="og:description" content="Open source issues nobody has claimed yet.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1.5' y='1.5' width='13' height='13' fill='none' stroke='%23091120' stroke-dasharray='2.5 2'/><rect x='5.5' y='5.5' width='5' height='5' fill='%231a4cf0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<nav>
-  <a class="logo" href="./"><b></b>unclaimed</a>
-  <a href="./" aria-current="page">Explore</a>
-  <a href="scan.html">Scan my GitHub</a>
-  <a href="https://github.com/ManasDasri/unclaimed">Source</a>
-</nav>
+<div class="shell">
+  <aside>
+    <a class="logo" href="./"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-dasharray="2.5 2"/><rect x="5.5" y="5.5" width="5" height="5" fill="var(--blue)"/></svg>unclaimed</a>
+    <nav>
+      <a href="./" aria-current="page">Explore</a>
+      <a href="scan.html">Scan my GitHub</a>
+      <a class="opt" href="#how">How we pick</a>
+      <hr>
+      <a class="opt" href="https://github.com/ManasDasri/unclaimed">Source</a>
+      <a class="opt" href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a>
+    </nav>
+    <div class="status mono"><i></i><span>Index</span></div>
+  </aside>
 
-<main>
-  <section class="hero">
-    <span class="eyebrow"><span class="dot"></span><span id="fresh">Loading the index…</span></span>
-    <h1>Open source, minus the <em>“is anyone on this?”</em></h1>
-    <p class="sub">Open issues with no assignee, no linked pull request and nobody calling dibs in the comments. <a href="https://github.com/ManasDasri/unclaimed/blob/main/crawl.mjs">Here's exactly how we pick them.</a></p>
-    <div class="search">
-      <input id="q" type="search" placeholder="Search issues, repos, labels…" aria-label="Search issues" autocomplete="off">
-      <kbd>/</kbd>
+  <main>
+    <h1>Open source issues nobody has claimed yet.</h1>
+    <p class="lead">unclaimed is an index of open GitHub issues with no assignee, no linked pull request and nobody calling dibs in the comments.</p>
+    <p class="lead">Pick a language, find something that fits, open your first (or fiftieth) pull request. Rebuilt from the GitHub API <a href="https://github.com/ManasDasri/unclaimed/blob/main/.github/workflows/pages.yml">every six hours</a>.</p>
+    <div class="actions">
+      <a class="btn primary" href="scan.html">Scan my GitHub <span aria-hidden="true">↗</span></a>
+      <a class="btn" href="#how">How we pick</a>
+      <label class="cmd"><span aria-hidden="true">&gt;</span><input id="q" type="search" placeholder="search issues, repos, labels…" aria-label="Search issues" autocomplete="off"><kbd>/</kbd></label>
     </div>
-  </section>
 
-  <div class="controls">
-    <div class="segmented" id="kind" role="group" aria-label="Issue type">
-      <button data-v="" aria-pressed="true">Everything</button>
-      <button data-v="first">First timers</button>
-      <button data-v="docs">Docs</button>
-      <button data-v="help">Help wanted</button>
+    <div id="diagram"></div>
+
+    <div class="langs-head mono"><span>Find issues in</span><span id="totals"></span></div>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+
+    <div class="feed-head" id="feed">
+      <div><h2>Pick something up.</h2><p id="count" aria-live="polite">Loading the index…</p></div>
     </div>
-    <select id="sort" aria-label="Sort">
-      <option value="new">Newest</option>
-      <option value="stars">Most stars</option>
-      <option value="quiet">Fewest comments</option>
-      <option value="loved">Most 👍</option>
-    </select>
-  </div>
-  <div class="chips" id="langs" role="group" aria-label="Language"></div>
+    <div class="toolbar">
+      <div class="tabs" id="kind" role="group" aria-label="Issue type">
+        <button data-v="" aria-pressed="true">Everything</button>
+        <button data-v="first">First timers</button>
+        <button data-v="docs">Docs</button>
+        <button data-v="help">Help wanted</button>
+      </div>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest</option>
+        <option value="stars">Most stars</option>
+        <option value="quiet">Fewest comments</option>
+        <option value="loved">Most reactions</option>
+      </select>
+    </div>
+    <div class="grid" id="grid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+    <button class="btn more" id="more" hidden>Show more</button>
 
-  <p class="count" id="count" aria-live="polite"></p>
-  <div class="grid" id="grid">
-    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-  </div>
-  <button class="more" id="more" hidden>Show more</button>
-</main>
+    <section class="how" id="how">
+      <h2>How an issue makes the cut.</h2>
+      <div class="how-grid">
+        <div>
+          <div class="sky"><div class="stack">
+            <div class="paper ghost"><s>“can I work on this?”</s><span class="pill">dibs</span></div>
+            <div class="paper ghost"><s>“pls assign me”</s><span class="pill">dibs</span></div>
+            <div class="paper now"><span class="mono">owner/repo · #482</span><b>Typo in the install guide</b><span style="color:#5b6472">No assignee, no PR, no takers.</span><div style="margin-top:12px"><span class="pill on">unclaimed</span></div></div>
+          </div></div>
+          <h3>Nobody has called dibs.</h3>
+          <p><b>We read the last five comments on every issue.</b> If someone asked to take it, it's out. It's a regex, not magic, so skim the thread before you start.</p>
+        </div>
+        <div>
+          <div class="sky b"><div class="toggles">
+            <div><span>No assignee<small>is:issue is:open no:assignee</small></span><span class="sw"></span></div>
+            <div><span>No linked pull request<small>-linked:pr</small></span><span class="sw"></span></div>
+            <div><span>Alive<small>pushed in the last 60 days</small></span><span class="sw"></span></div>
+            <div><span>Someone will review it<small>300+ stars, not archived</small></span><span class="sw"></span></div>
+          </div></div>
+          <h3>Real repos, really open.</h3>
+          <p><b>Only projects that are alive.</b> Not archived, 300+ stars, pushed in the last 60 days. At most six issues per repo per language, so no single project eats the feed.</p>
+        </div>
+        <div>
+          <div class="sky c"><div class="code">
+            <div class="paper">label:<span style="color:#1a4cf0">"good first issue"</span></div>
+            <pre>is:issue is:open
+<em>no:assignee</em> <em>-linked:pr</em>
+label:"good first issue",
+  "help wanted","documentation"
+repo:… sort:created-desc</pre>
+            <div class="foot" id="foot">◆◆◆ every issue, and only those</div>
+          </div></div>
+          <h3>Nothing hidden.</h3>
+          <p><b>The exact query is public.</b> Every rule lives in <a href="https://github.com/ManasDasri/unclaimed/blob/main/crawl.mjs" style="text-decoration:underline">crawl.mjs</a>, and the whole index is one JSON file you can download.</p>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  Issues go fast. Skim the thread before you start, and say hi to the maintainers.<br>
-  Built in the open on <a href="https://github.com/ManasDasri/unclaimed">GitHub</a>. Data straight from the GitHub API.
-</footer>
+    <footer class="mono">
+      <span>unclaimed · built in the open</span>
+      <span style="display:flex;gap:20px"><a href="https://github.com/ManasDasri/unclaimed">Source</a><a href="issues.json">Raw index</a><a href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a></span>
+    </footer>
+  </main>
+</div>
 
 <script type="module">
-import { loadIndex, filter, card, ago, esc } from './app.js'
+import { loadIndex, filter, card, esc, diagram, status } from './app.js'
 
-const PAGE = 36
+const PAGE = 30
 const $ = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
 const state = { q: params.get('q') ?? '', lang: params.get('lang') ?? '', kind: params.get('kind') ?? '', sort: params.get('sort') ?? 'new' }
 let all = [], shown = 0, results = []
+
+$('diagram').innerHTML = diagram()
+status()
 
 const press = (group, v) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))
 
@@ -74,11 +129,11 @@ function render() {
   results = filter(all, state)
   shown = 0
   $('grid').innerHTML = ''
-  $('count').textContent = `${results.length.toLocaleString()} unclaimed issue${results.length === 1 ? '' : 's'}`
-  if (!results.length) $('grid').innerHTML = '<p class="empty"><b>🦗</b>Nothing here. Either the world is fixed, or try fewer filters.</p>'
+  $('count').textContent = `${results.length.toLocaleString()} unclaimed issue${results.length === 1 ? '' : 's'}${state.lang ? ` in ${state.lang}` : ''}${state.q ? ` matching “${state.q}”` : ''}.`
+  if (!results.length) $('grid').innerHTML = '<p class="empty"><span class="mono">0 results</span>Either the world is fixed, or try fewer filters.</p>'
   more()
   const p = new URLSearchParams(Object.entries(state).filter(([k, v]) => v && !(k === 'sort' && v === 'new')))
-  history.replaceState(null, '', p.size ? `?${p}` : location.pathname)
+  history.replaceState(null, '', (p.size ? `?${p}` : location.pathname) + location.hash)
 }
 
 function more() {
@@ -89,25 +144,33 @@ function more() {
 try {
   const idx = await loadIndex()
   all = idx.issues
-  $('fresh').textContent = `${all.length.toLocaleString()} issues · refreshed ${ago(idx.at) === 'today' ? 'today' : ago(idx.at)}`
   const counts = {}
   for (const i of all) if (i.l) counts[i.l] = (counts[i.l] ?? 0) + 1
   const langs = Object.entries(counts).sort((a, b) => b[1] - a[1])
+  $('totals').textContent = `${langs.length} languages · ${all.length.toLocaleString()} issues`
+  $('foot').textContent = `◆◆◆ ${all.length.toLocaleString()} issues, and only those`
   $('langs').innerHTML = [['', all.length], ...langs].map(([l, n]) =>
-    `<button data-v="${esc(l)}">${l ? esc(l) : 'All languages'}<small>${n}</small></button>`).join('')
+    `<button data-v="${esc(l)}">${l ? esc(l) : 'All'}<small>${n.toLocaleString()}</small></button>`).join('')
   press($('langs'), state.lang); press($('kind'), state.kind)
   $('q').value = state.q; $('sort').value = state.sort
   render()
 } catch {
-  $('grid').innerHTML = '<p class="error"><b>🫠</b>Couldn\'t load the index. The crawler might be mid-nap. Refresh in a minute.</p>'
+  $('count').textContent = ''
+  $('grid').innerHTML = '<p class="error"><span class="mono">index unavailable</span>The crawler might be mid-nap. Refresh in a minute.</p>'
 }
 
+// picking a language from the panel should take you to the goods
 for (const [id, key] of [['langs', 'lang'], ['kind', 'kind']]) $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return
   state[key] = b.dataset.v; press($(id), b.dataset.v); render()
+  if (id === 'langs') $('feed').scrollIntoView({ behavior: 'smooth' })
 })
 let t
-$('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render() }, 120) })
+$('q').addEventListener('input', e => {
+  clearTimeout(t)
+  t = setTimeout(() => { state.q = e.target.value; render() }, 150)
+})
+$('q').addEventListener('keydown', e => e.key === 'Enter' && $('feed').scrollIntoView({ behavior: 'smooth' }))
 $('sort').addEventListener('change', e => { state.sort = e.target.value; render() })
 $('more').addEventListener('click', more)
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus() } })

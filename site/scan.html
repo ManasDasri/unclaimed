@@ -4,49 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan my GitHub · unclaimed</title>
-<meta name="description" content="Drop your GitHub username, get open source issues in the languages you actually write.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<meta name="description" content="Enter a GitHub username, get unclaimed open source issues in the languages you actually write.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1.5' y='1.5' width='13' height='13' fill='none' stroke='%23091120' stroke-dasharray='2.5 2'/><rect x='5.5' y='5.5' width='5' height='5' fill='%231a4cf0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<nav>
-  <a class="logo" href="./"><b></b>unclaimed</a>
-  <a href="./">Explore</a>
-  <a href="scan.html" aria-current="page">Scan my GitHub</a>
-  <a href="https://github.com/ManasDasri/unclaimed">Source</a>
-</nav>
+<div class="shell">
+  <aside>
+    <a class="logo" href="./"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-dasharray="2.5 2"/><rect x="5.5" y="5.5" width="5" height="5" fill="var(--blue)"/></svg>unclaimed</a>
+    <nav>
+      <a href="./">Explore</a>
+      <a href="scan.html" aria-current="page">Scan my GitHub</a>
+      <a class="opt" href="./#how">How we pick</a>
+      <hr>
+      <a class="opt" href="https://github.com/ManasDasri/unclaimed">Source</a>
+      <a class="opt" href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a>
+    </nav>
+    <div class="status mono"><i></i><span>Index</span></div>
+  </aside>
 
-<main>
-  <section class="hero">
-    <span class="eyebrow">Public data only · nothing stored</span>
-    <h1>What should <em>you</em> fix next?</h1>
-    <p class="sub">Drop a GitHub username. We read your public repos and stars, then match them to issues nobody has picked up yet.</p>
-    <form class="search" id="form">
-      <input id="u" placeholder="your-github-username" aria-label="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-      <button id="go">Scan</button>
+  <main>
+    <h1>What should you fix next?</h1>
+    <p class="lead">Enter a GitHub username. We read the public repos and stars, work out which languages you actually write, and match them against the index.</p>
+    <p class="lead">Three public API calls from your browser. Nothing is stored, nothing leaves this page.</p>
+    <form class="actions" id="form">
+      <label class="cmd big"><span aria-hidden="true">github.com/</span><input id="u" placeholder="username" aria-label="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn primary" id="go">Scan ↗</button></label>
     </form>
-  </section>
-  <div id="out" aria-live="polite"></div>
-</main>
+    <div id="out" aria-live="polite"></div>
 
-<footer>
-  Uses three unauthenticated GitHub API calls from your browser. GitHub allows 60 an hour, so scan away.<br>
-  <a href="https://github.com/ManasDasri/unclaimed">Source on GitHub</a>
-</footer>
+    <footer class="mono">
+      <span>unclaimed · built in the open</span>
+      <span style="display:flex;gap:20px"><a href="https://github.com/ManasDasri/unclaimed">Source</a><a href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a></span>
+    </footer>
+  </main>
+</div>
 
 <script type="module">
-import { loadIndex, card, topLangs, isFresh, esc } from './app.js'
+import { loadIndex, card, topLangs, isFresh, esc, status } from './app.js'
 
 const $ = id => document.getElementById(id)
 const VALID = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i // GitHub's own username rules
+status()
 
 async function gh(path) {
   const r = await fetch(`https://api.github.com${path}`, { headers: { accept: 'application/vnd.github+json' } })
   if (r.status === 404) throw new Error('No such user. Typo, or a very private person.')
   if (r.status === 403 || r.status === 429) {
     const mins = Math.max(1, Math.ceil((r.headers.get('x-ratelimit-reset') * 1000 - Date.now()) / 60000)) || 'a few'
-    throw new Error(`GitHub says we've asked too many questions. Try again in ${mins} min.`)
+    throw new Error(`GitHub says we've asked enough questions for now. Try again in ${mins} min.`)
   }
   if (!r.ok) throw new Error(`GitHub hiccuped (${r.status}). Try again?`)
   return r.json()
@@ -56,10 +64,13 @@ const section = (title, items, href) => items.length ? `
   <div class="section-head"><h2>${title}</h2>${href ? `<a href="${href}">See all →</a>` : ''}</div>
   <div class="grid">${items.map(card).join('')}</div>` : ''
 
+const cells = pct => `<span class="cells">${Array.from({ length: 20 }, (_, i) =>
+  `<i class="${i < Math.round(pct / 5) ? 'on' : ''}" style="animation-delay:${i * 30}ms"></i>`).join('')}</span>`
+
 async function scan(name) {
-  if (!VALID.test(name)) { $('out').innerHTML = '<p class="error"><b>🤔</b>That doesn\'t look like a GitHub username.</p>'; return }
+  if (!VALID.test(name)) { $('out').innerHTML = '<p class="error"><span class="mono">invalid username</span>That doesn\'t look like a GitHub username.</p>'; return }
   $('go').disabled = true
-  $('out').innerHTML = '<div class="grid" style="margin-top:48px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'
+  $('out').innerHTML = '<div class="grid" style="margin-top:72px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'
   history.replaceState(null, '', `?u=${encodeURIComponent(name)}`)
   try {
     const [user, repos, starred, idx] = await Promise.all([
@@ -82,25 +93,25 @@ async function scan(name) {
 
     $('out').innerHTML = `
       <div class="profile">
-        <img src="${esc(user.avatar_url)}&s=176" alt="">
+        <img src="${esc(user.avatar_url)}&s=160" alt="">
         <div>
           <h2>${esc(user.name || user.login)}</h2>
-          <p>@${esc(user.login)} · ${user.public_repos} public repos · ${user.followers.toLocaleString()} followers</p>
-          <p class="verdict">${fresh
-            ? '<b>Fresh sprout detected.</b> Leading with first-timer and docs issues.'
-            : '<b>You\'ve been around.</b> Showing everything, quietest threads first.'}</p>
+          <div class="mono">@${esc(user.login)} · ${user.public_repos} repos · ${user.followers.toLocaleString()} followers</div>
+          <div class="verdict"><span class="pill on">${fresh ? 'fresh sprout' : 'seasoned'}</span>${fresh
+            ? 'Leading with first-timer and docs issues.'
+            : 'Showing everything, quietest threads first.'}</div>
         </div>
-        <div class="bars">${langs.length ? langs.slice(0, 5).map(l => `
-          <div class="bar"><span>${esc(l.lang)}</span><div><i style="width:${l.pct}%"></i></div><span>${l.pct}%</span></div>`).join('')
-          : '<p>No languages we index yet. Showing you the good stuff anyway.</p>'}
+        <div class="pixels">${langs.length ? langs.slice(0, 5).map(l => `
+          <div class="px"><span>${esc(l.lang)}</span>${cells(l.pct)}<span class="mono">${l.pct}%</span></div>`).join('')
+          : '<span class="mono">No indexed languages yet</span>'}
         </div>
       </div>
       ${section('From repos you’ve starred', fromStars)}
       ${perLang.map(([lang, items]) => section(`Because you write ${esc(lang)}`, items,
-        `./?lang=${encodeURIComponent(lang)}${kind ? `&kind=${kind}` : ''}&sort=quiet`)).join('')}
-      ${!langs.length ? section('Start anywhere', idx.issues.filter(i => i.k.includes('first')).slice(0, 9), './?kind=first') : ''}`
+        `./?lang=${encodeURIComponent(lang)}${kind ? `&kind=${kind}` : ''}&sort=quiet#feed`)).join('')}
+      ${!langs.length ? section('Start anywhere', idx.issues.filter(i => i.k.includes('first')).slice(0, 9), './?kind=first#feed') : ''}`
   } catch (e) {
-    $('out').innerHTML = `<p class="error"><b>🫠</b>${esc(e.message)}</p>`
+    $('out').innerHTML = `<p class="error"><span class="mono">scan failed</span>${esc(e.message)}</p>`
   } finally {
     $('go').disabled = false
   }
