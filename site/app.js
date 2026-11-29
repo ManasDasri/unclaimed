@@ -51,6 +51,12 @@ export function toggleSave(u) {
   return saved.has(u)
 }
 
+export const tagsOf = i => `<div class="tags">${i.g.slice(0, 3).map(([n, c]) =>
+  `<span class="tag"><i style="background:#${hex(c)}"></i>${esc(n)}</span>`).join('')}</div>`
+export const metaOf = i => `<div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>
+  <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saved.has(i.u) ? '■ Saved' : '□ Save'}</button></div>`
+export { safeUrl, compact as short }
+
 // The title link stretches over the whole card; the save button floats above it.
 export const card = i => `
 <article class="card">
@@ -60,9 +66,7 @@ export const card = i => `
     <span class="stars" title="${i.s} stars">★ ${compact(i.s)}</span>
   </div>
   <h3><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
-  <div class="tags">${i.g.slice(0, 3).map(([n, c]) => `<span class="tag"><i style="background:#${hex(c)}"></i>${esc(n)}</span>`).join('')}</div>
-  <div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>
-    <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saved.has(i.u) ? '■ Saved' : '□ Save'}</button></div>
+  ${tagsOf(i)}${metaOf(i)}
 </article>`
 
 // Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.
@@ -106,6 +110,10 @@ export function countUp(el, to) {
 export const status = () => loadIndex().then(idx => {
   document.querySelector('.status span').textContent = `Index · ${ago(idx.at) === 'today' ? 'fresh today' : ago(idx.at)}`
 }).catch(() => {})
+  .then(() => fetch('stats.json')).then(r => r.ok && r.json()).then(st => {
+    const el = document.getElementById('stars')
+    if (el && st?.stars > 0) el.textContent = compact(st.stars) // a '0' pill is just sad
+  }).catch(() => {}) // no stats yet? the star still works, it just doesn't brag
 
 // Light/dark toggle. Starts from the system, remembers what you picked.
 export function theme() {

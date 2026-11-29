@@ -114,8 +114,13 @@ async function main() {
   }
   const issues = [...byUrl.values()].sort((a, b) => b.d.localeCompare(a.d))
   writeFileSync('site/issues.json', JSON.stringify({ at: new Date().toISOString(), issues }))
+  // our own star count, fetched here so visitors don't spend their rate limit on vanity
+  const me = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY ?? 'ManasDasri/unclaimed'}`, {
+    headers: { authorization: `bearer ${process.env.GITHUB_TOKEN}`, 'user-agent': 'unclaimed-crawler' },
+  }).then(r => r.json()).catch(() => ({}))
   // tiny sidecar so README badges show live numbers instead of ones I typed once and forgot
   writeFileSync('site/stats.json', JSON.stringify({
+    stars: me.stargazers_count ?? null,
     count: issues.length,
     repos: new Set(issues.map(i => i.r)).size,
     languages: new Set(issues.map(i => i.l).filter(Boolean)).size,

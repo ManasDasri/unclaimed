@@ -24,7 +24,8 @@
       <a href="scan.html" title="Scan my GitHub"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><span class="label">Scan my GitHub</span></a>
       <a class="opt" href="#how" title="How we pick"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.5 8.5V13l-3 1.5v-6z"/></svg><span class="label">How we pick</span></a>
       <hr>
-      <a class="opt" href="https://github.com/ManasDasri/unclaimed" title="Source"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span class="label">Source</span></a>
+      <a class="opt" href="https://github.com/ManasDasri/unclaimed" title="GitHub"><svg class="ico fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="label">GitHub</span></a>
+      <a class="opt star" href="https://github.com/ManasDasri/unclaimed/stargazers" title="Star on GitHub"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.95 4.02 4.4.55-3.24 3.04.83 4.37L8 11.43l-3.94 2.15.83-4.37L1.65 6.17l4.4-.55z"/></svg><span class="label">Star on GitHub<b class="mono" id="stars"></b></span></a>
       <a class="opt" href="https://github.com/ManasDasri/unclaimed/issues" title="Feedback"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v8h-6l-3 2.5V11h-2z"/></svg><span class="label">Feedback</span></a>
     </nav>
     <div class="status mono" title="Index freshness"><i></i><span class="label">Index</span></div>
@@ -115,8 +116,9 @@ repo:… sort:created-desc</pre>
     </section>
 
     <dialog id="pick" aria-label="Random issue">
-      <span class="mono">The dice have spoken</span>
-      <div id="slot"></div>
+      <div class="pick-head mono"><span id="pickState"><i class="die" aria-hidden="true"></i><span>Rolling</span></span><span id="pickCount"></span></div>
+      <div class="reel" id="reel" aria-live="polite"></div>
+      <div class="pick-detail" id="pickDetail"></div>
       <div class="pick-actions"><button class="btn" id="again" type="button">Roll again</button><a class="btn primary" id="go" target="_blank" rel="noopener">Open issue ↗</a></div>
     </dialog>
 
@@ -128,7 +130,7 @@ repo:… sort:created-desc</pre>
 </div>
 
 <script type="module">
-import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved } from './app.js'
+import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, safeUrl, short } from './app.js'
 
 const PAGE = 30
 const $ = id => document.getElementById(id)
@@ -142,7 +144,7 @@ fold()
 const savedCount = () => { $('savedN').textContent = saved.size || '' }
 savedCount()
 interact($('grid'), () => { savedCount(); if (state.kind === 'saved') render() })
-interact($('slot'), savedCount)
+interact($('pickDetail'), savedCount)
 
 const press = (group, v) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))
 
@@ -228,21 +230,39 @@ $('more').addEventListener('click', more)
 addEventListener('keydown', e => {
   if (e.target.matches('input, select') || e.target.closest('[role=listbox]') || e.metaKey || e.ctrlKey) return
   if (e.key === '/') { e.preventDefault(); $('q').focus() }
-  if (e.key === 'r' && !$('pick').open) surprise()
+  if (e.key === 'r') surprise()
 })
 
-// Surprise me: a tiny slot machine over whatever the filters currently show.
+// Surprise me: a slot-machine reel over whatever the filters currently show.
+// Ticks start fast and slow down like a real reel, then the winner lands with a thunk.
+let reelTimer
 function surprise() {
   const pool = results.length ? results : all
   if (!pool.length) return
+  clearTimeout(reelTimer) // rolling again mid-spin restarts, never stacks
   const pick = () => pool[Math.floor(Math.random() * pool.length)]
-  const final = pick()
-  if (!$('pick').open) $('pick').showModal()
-  $('go').href = final.u.startsWith('https://github.com/') ? final.u : '#'
-  let spins = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 12
+  const final = pick(), dlg = $('pick')
+  if (!dlg.open) dlg.showModal()
+  dlg.classList.remove('landed')
+  $('pickDetail').innerHTML = ''
+  $('pickState').lastChild.textContent = 'Rolling'
+  $('go').href = safeUrl(final.u)
+  const frame = (i, cls, ms) => { $('reel').innerHTML = `<div class="${cls}"${ms ? ` style="animation-duration:${ms}ms"` : ''}><span class="mono">${esc(i.r)}</span><p>${esc(i.t)}</p></div>` }
+  const TICKS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 18
+  let n = 0
   const spin = () => {
-    if (spins-- > 0) { $('slot').innerHTML = `<p class="spin">${esc(pick().t)}</p>`; setTimeout(spin, 45 + (12 - spins) * 9) }
-    else $('slot').innerHTML = card(final)
+    if (n++ < TICKS) {
+      const wait = 35 + n * n * .9 // ease-out by hand: 36ms → ~330ms
+      frame(pick(), 'tick', Math.round(wait * .75)) // each tick finishes before the next one arrives
+      $('pickCount').textContent = `${String(n).padStart(2, '0')} / ${pool.length.toLocaleString()}`
+      reelTimer = setTimeout(spin, wait)
+      return
+    }
+    frame(final, 'land')
+    dlg.classList.add('landed')
+    $('pickState').lastChild.textContent = 'The dice have spoken'
+    $('pickCount').textContent = `★ ${short(final.s)}`
+    $('pickDetail').innerHTML = tagsOf(final) + metaOf(final)
   }
   spin()
 }

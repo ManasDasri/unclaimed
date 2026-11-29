@@ -34,7 +34,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ── shell: a floating sidebar panel + the column ───── */
 .shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
 .folded .shell { grid-template-columns: 76px minmax(0, 1fr); }
-.folding .shell { transition: grid-template-columns .6s cubic-bezier(.34, 1.3, .64, 1); } /* the tiny overshoot is the "pop" */
+.folding .shell { transition: grid-template-columns .45s cubic-bezier(.2, .9, .25, 1); } /* no overshoot here: overshooting the layout flips grids mid-animation */
 aside {
   position: sticky; top: 16px; z-index: 5; margin: 16px 0 16px 16px; height: calc(100vh - 32px);
   display: flex; flex-direction: column; padding: 22px 21px 18px; font-size: 14.5px;
@@ -50,6 +50,11 @@ aside nav a:hover, aside nav a[aria-current] { color: var(--ink); }
 aside nav a[aria-current] .ico { color: var(--blue); }
 aside nav hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.ico.fill { fill: currentColor; stroke: none; }
+aside nav .star .ico { transition: transform .5s cubic-bezier(.34, 1.6, .64, 1), fill .2s, stroke .2s; }
+aside nav .star:hover .ico { fill: #f5b301; stroke: #f5b301; transform: rotate(72deg) scale(1.15); }
+aside nav .label b { font-weight: 400; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 99px; }
+aside nav .label b:empty { display: none; }
 .label { white-space: nowrap; transition: opacity .25s ease, transform .4s cubic-bezier(.34, 1.4, .64, 1); }
 .folded aside .label { opacity: 0; transform: translateX(-8px); pointer-events: none; transition-duration: .12s; }
 /* labels come back one after another when the panel pops open */
@@ -85,10 +90,10 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 .btn.primary { color: #fff; border-color: #1238c4; background: linear-gradient(#2d5cff, #1642dc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 2px rgba(10, 30, 120, .3); }
 .btn.primary:hover { background: linear-gradient(#3a66ff, #1a48e8); }
 .btn.primary:disabled { opacity: .6; cursor: wait; }
-.cmd { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 12px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--panel); font: 13px var(--mono); max-width: 520px; }
+.cmd { flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 12px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--panel); font: 13px var(--mono); max-width: 520px; }
 .cmd:focus-within { border-color: var(--blue); background: var(--card); }
 .cmd > span { color: var(--faint); }
-.cmd input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; }
+.cmd input { flex: 1; width: 0; min-width: 0; border: 0; background: none; outline: none; font: inherit; }
 .cmd input::placeholder { color: var(--faint); }
 .cmd kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line-2); background: var(--card); padding: 2px 7px; border-radius: 2px; }
 
@@ -166,9 +171,29 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 dialog { margin: auto; width: min(520px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); }
 dialog[open] { animation: in .35s cubic-bezier(.2, .8, .2, 1); }
 dialog::backdrop { background: color-mix(in srgb, var(--ink) 25%, transparent); backdrop-filter: blur(6px); }
-#slot { margin: 16px 0 22px; min-height: 196px; display: grid; }
-#slot .card { animation: none; }
-#slot .spin { align-self: center; font: 400 24px/1.25 var(--serif); color: var(--muted); filter: blur(.6px); }
+#pick.landed { animation: thunk .35s cubic-bezier(.34, 1.6, .64, 1); }
+@keyframes thunk { 40% { transform: scale(1.015); } }
+.pick-head { display: flex; justify-content: space-between; align-items: center; }
+#pickState { display: inline-flex; align-items: center; gap: 10px; }
+.die { width: 12px; height: 12px; border: 1.5px solid var(--blue); border-radius: 2px; position: relative; }
+.die::after { content: ""; position: absolute; inset: 0; margin: auto; width: 3px; height: 3px; border-radius: 50%; background: var(--blue); }
+#pick:not(.landed) .die { animation: tumble .45s linear infinite; }
+@keyframes tumble { to { transform: rotate(360deg); } }
+.landed .die { background: var(--blue); animation: pop .35s cubic-bezier(.34, 1.6, .64, 1); }
+.landed .die::after { background: #fff; }
+.reel { height: 150px; margin: 18px 0 14px; display: grid; align-items: center; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); }
+.landed .reel { -webkit-mask-image: none; mask-image: none; }
+.reel p { margin-top: 6px; font: 400 27px/1.2 var(--serif); letter-spacing: -.015em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.reel .tick { color: var(--muted); filter: blur(.7px); animation: tick .14s ease-out both; }
+@keyframes tick { from { transform: translateY(45%); opacity: 0; } }
+.reel .land { animation: land .7s cubic-bezier(.34, 1.45, .64, 1) both; }
+@keyframes land { from { transform: translateY(35%) scale(.97); opacity: 0; filter: blur(6px); } }
+.reel .land::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 14px; background: var(--blue); transform-origin: left; animation: sweep .6s .3s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes sweep { from { transform: scaleX(0); } }
+.pick-detail { min-height: 78px; display: grid; gap: 14px; align-content: start; margin-bottom: 22px; }
+.pick-detail > * { animation: in .45s cubic-bezier(.2, .8, .2, 1) .35s both; }
+.pick-detail > :nth-child(2) { animation-delay: .45s; }
 .pick-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
 /* ── scroll reveal (JS adds .reveal, so no-JS still sees everything) ── */
@@ -179,7 +204,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--ink) 25%, transparent); 
 
 /* ── how we pick: dreamy cards ────────────────────────── */
 .how { margin-top: 128px; }
-.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 32px; margin-top: 36px; }
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
+/* columns follow the window, not the column width, so folding the sidebar can't reshuffle them mid-animation */
+@media (max-width: 1200px) { .how-grid { grid-template-columns: 1fr; } .how-grid > div { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 8px 32px; align-items: center; } .how-grid .sky { grid-row: span 2; } .how-grid h3 { margin-top: 0; align-self: end; } .how-grid p { align-self: start; } }
+@media (max-width: 640px) { .how-grid > div { display: block; } .how-grid h3 { margin-top: 22px; } }
 .sky { position: relative; aspect-ratio: 5 / 6; display: grid; place-items: center; padding: 28px; overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 60% at 30% 110%, #ffd9a8 0%, transparent 55%), radial-gradient(80% 50% at 80% 95%, #ff9fb6 0%, transparent 60%), linear-gradient(180deg, #2f6df0 0%, #6f9cf7 45%, #b8cdf5 75%, #f2d9c4 100%); }
 .sky.b { background: radial-gradient(90% 50% at 70% 105%, #ffc8a0 0%, transparent 60%), linear-gradient(180deg, #4b78e8 0%, #8eaef2 50%, #d8c7d8 85%, #f1c3a8 100%); }
