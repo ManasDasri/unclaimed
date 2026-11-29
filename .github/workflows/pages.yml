@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # stamp asset URLs with the commit so browsers never pair new HTML with yesterday's CSS
+      - run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html site/scan.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22

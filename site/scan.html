@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <script>try { const r = document.documentElement; r.dataset.theme = localStorage.getItem('theme') || ''; r.classList.toggle('folded', localStorage.getItem('folded') === '1') } catch {} /* before paint: no flash */</script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
 <div class="shell">
@@ -42,13 +42,13 @@
     <footer class="mono">
       <span>unclaimed · built in the open</span>
       <span style="display:flex;gap:20px"><a href="https://github.com/ManasDasri/unclaimed">Source</a><a href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a></span>
-      <p class="sig">Built by <span class="name" tabindex="0">KenX049<svg class="ring" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M97 8C78 1 24 2 9 13-3 23 9 39 52 41c40 2 66-8 62-22-3-11-28-15-55-14"/></svg></span><span class="tail"> with <span class="heart" aria-label="love">♥</span> and lots of coffee <span aria-hidden="true">☕</span></span></p>
+      <p class="sig">Built by <span class="name" tabindex="0">KenX049<svg class="ring" width="0" height="0" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><filter id="graphite"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter><path fill="none" filter="url(#graphite)" pathLength="1" d="M97 8C78 1 24 2 9 13-3 23 9 39 52 41c40 2 66-8 62-22-3-11-28-15-55-14"/></svg></span><span class="tail"> with <span class="heart" aria-label="love">♥</span> and lots of coffee <span aria-hidden="true">☕</span></span></p>
     </footer>
   </main>
 </div>
 
 <script type="module">
-import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact } from './app.js'
+import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact } from './app.js?v=dev'
 
 const $ = id => document.getElementById(id)
 const VALID = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i // GitHub's own username rules

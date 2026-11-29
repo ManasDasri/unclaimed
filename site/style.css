@@ -76,6 +76,7 @@ aside nav a:nth-child(6) .label { transition-delay: .16s; }
 .theme { margin-top: 14px; width: fit-content; display: inline-flex; align-items: center; gap: 8px; padding: 5px 9px; border: 1px solid var(--line-2); background: var(--card); border-radius: 4px; cursor: pointer; }
 .theme:hover { color: var(--ink); border-color: var(--faint); }
 .folded .status .label, .folded .theme .label { display: none; }
+.folded .theme { padding: 5px; margin-left: -6px; } /* 28px button centred on the 16px icon column */
 main { padding: 104px clamp(24px, 5vw, 80px) 120px; min-width: 0; width: 100%; max-width: 1280px; justify-self: center; }
 
 /* ── hero ─────────────────────────────────────────────── */
@@ -276,7 +277,7 @@ footer a:hover { color: var(--ink); }
 .sig { flex-basis: 100%; margin: 36px 0 8px; font: 400 22px/1.4 var(--serif); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
 .sig .name { position: relative; display: inline-block; margin: 0 .3em; color: var(--ink); outline: none; cursor: default; }
 .ring { position: absolute; left: -13px; top: -10px; width: calc(100% + 26px); height: calc(100% + 20px); overflow: visible; pointer-events: none; }
-.ring path { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s cubic-bezier(.6, .1, .2, 1), opacity 0s .4s; } /* opacity hides the round cap's leftover dot */
+.ring path { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s cubic-bezier(.6, .1, .2, 1), opacity 0s .4s; } /* opacity hides the round cap's leftover dot */
 .sig:hover .ring path, .name:focus-visible .ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s cubic-bezier(.6, .1, .2, 1), opacity 0s; }
 .sig:hover .name::after, .name:focus-visible::after { opacity: 0; }
 .tail { display: inline-block; white-space: pre; clip-path: inset(0 100% 0 0); transition: clip-path .3s cubic-bezier(.6, .1, .2, 1); }
