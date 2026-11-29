@@ -143,6 +143,7 @@ export function fold() {
     root.classList.toggle('folded')
     try { localStorage.setItem('folded', root.classList.contains('folded') ? '1' : '0') } catch {}
     sync()
+    dispatchEvent(new Event('fold')) // pages that care (the feed) re-fit their rows
   }
   btn.addEventListener('click', toggle)
   addEventListener('keydown', e => { if (e.key === '[' && !e.target.matches('input, select, textarea') && !e.target.closest('[role=listbox]')) toggle() })

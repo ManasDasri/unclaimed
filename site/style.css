@@ -298,6 +298,7 @@ footer a:hover { color: var(--ink); }
   .profile { grid-template-columns: auto 1fr; }
   .pixels { grid-column: 1 / -1; }
 }
+.measuring *, .measuring *::before, .measuring *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

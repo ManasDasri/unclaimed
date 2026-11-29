@@ -133,7 +133,20 @@ repo:… sort:created-desc</pre>
 <script type="module">
 import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, safeUrl, short } from './app.js?v=dev'
 
-const PAGE = 30
+// "Show more" after 7 rows of the folded-sidebar grid. With the sidebar open the batch
+// rounds up to whole rows, so the last row is never half empty.
+const ROWS = 7
+const cols = () => getComputedStyle($('grid')).gridTemplateColumns.split(' ').length
+function foldedCols() {
+  const root = document.documentElement
+  if (root.classList.contains('folded')) return cols()
+  root.classList.add('measuring', 'folded') // peek at the folded layout; transitions off so nothing twitches
+  const n = cols()
+  root.classList.remove('folded'); cols(); root.classList.remove('measuring')
+  return n
+}
+const page = () => { const c = cols(); return Math.ceil(ROWS * foldedCols() / c) * c }
+let pages = 0
 const $ = id => document.getElementById(id)
 const params = new URLSearchParams(location.search)
 const state = { q: params.get('q') ?? '', lang: params.get('lang') ?? '', kind: params.get('kind') ?? '', sort: params.get('sort') ?? 'new' }
@@ -151,7 +164,7 @@ const press = (group, v) => group.querySelectorAll('button').forEach(b => b.setA
 
 function render() {
   results = filter(all, state, saved)
-  shown = 0
+  shown = 0; pages = 0
   $('grid').innerHTML = ''
   countUp($('n'), results.length)
   $('count').textContent = `${state.kind === 'saved' ? 'saved' : 'unclaimed'} issue${results.length === 1 ? '' : 's'}${state.lang ? ` in ${state.lang}` : ''}${state.q ? ` matching “${state.q}”` : ''}.`
@@ -163,10 +176,16 @@ function render() {
   history.replaceState(null, '', (p.size ? `?${p}` : location.pathname) + location.hash)
 }
 
-function more() {
-  $('grid').insertAdjacentHTML('beforeend', results.slice(shown, shown += PAGE).map(card).join(''))
+function more() { pages++; fit() }
+// top up or trim to `pages` batches for the current layout; existing cards don't re-animate
+function fit() {
+  const target = Math.min(results.length, pages * page())
+  if (target > shown) $('grid').insertAdjacentHTML('beforeend', results.slice(shown, target).map(card).join(''))
+  for (; shown > target; shown--) $('grid').lastElementChild.remove()
+  shown = target
   $('more').hidden = shown >= results.length
 }
+addEventListener('fold', () => setTimeout(fit, 480)) // after the sidebar finishes moving
 
 try {
   const idx = await loadIndex()
