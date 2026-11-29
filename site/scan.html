@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan my GitHub · unclaimed</title>
+<meta name="description" content="Drop your GitHub username, get open source issues in the languages you actually write.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a class="logo" href="./"><b></b>unclaimed</a>
+  <a href="./">Explore</a>
+  <a href="scan.html" aria-current="page">Scan my GitHub</a>
+  <a href="https://github.com/ManasDasri/unclaimed">Source</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow">Public data only · nothing stored</span>
+    <h1>What should <em>you</em> fix next?</h1>
+    <p class="sub">Drop a GitHub username. We read your public repos and stars, then match them to issues nobody has picked up yet.</p>
+    <form class="search" id="form">
+      <input id="u" placeholder="your-github-username" aria-label="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button id="go">Scan</button>
+    </form>
+  </section>
+  <div id="out" aria-live="polite"></div>
+</main>
+
+<footer>
+  Uses three unauthenticated GitHub API calls from your browser. GitHub allows 60 an hour, so scan away.<br>
+  <a href="https://github.com/ManasDasri/unclaimed">Source on GitHub</a>
+</footer>
+
+<script type="module">
+import { loadIndex, card, topLangs, isFresh, esc } from './app.js'
+
+const $ = id => document.getElementById(id)
+const VALID = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i // GitHub's own username rules
+
+async function gh(path) {
+  const r = await fetch(`https://api.github.com${path}`, { headers: { accept: 'application/vnd.github+json' } })
+  if (r.status === 404) throw new Error('No such user. Typo, or a very private person.')
+  if (r.status === 403 || r.status === 429) {
+    const mins = Math.max(1, Math.ceil((r.headers.get('x-ratelimit-reset') * 1000 - Date.now()) / 60000)) || 'a few'
+    throw new Error(`GitHub says we've asked too many questions. Try again in ${mins} min.`)
+  }
+  if (!r.ok) throw new Error(`GitHub hiccuped (${r.status}). Try again?`)
+  return r.json()
+}
+
+const section = (title, items, href) => items.length ? `
+  <div class="section-head"><h2>${title}</h2>${href ? `<a href="${href}">See all →</a>` : ''}</div>
+  <div class="grid">${items.map(card).join('')}</div>` : ''
+
+async function scan(name) {
+  if (!VALID.test(name)) { $('out').innerHTML = '<p class="error"><b>🤔</b>That doesn\'t look like a GitHub username.</p>'; return }
+  $('go').disabled = true
+  $('out').innerHTML = '<div class="grid" style="margin-top:48px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'
+  history.replaceState(null, '', `?u=${encodeURIComponent(name)}`)
+  try {
+    const [user, repos, starred, idx] = await Promise.all([
+      gh(`/users/${name}`),
+      gh(`/users/${name}/repos?per_page=100&sort=pushed&type=owner`),
+      gh(`/users/${name}/starred?per_page=100`),
+      loadIndex(),
+    ])
+    const known = new Set(idx.issues.map(i => i.l))
+    const langs = topLangs(repos, known)
+    const fresh = isFresh(user)
+    // newcomers see first-timer & docs issues; veterans get everything, quietest threads first
+    const fits = i => !fresh || i.k.includes('first') || i.k.includes('docs')
+    const kind = fresh ? 'first' : ''
+    const stars = new Set(starred.map(r => r.full_name))
+
+    const fromStars = idx.issues.filter(i => stars.has(i.r) && fits(i)).slice(0, 6)
+    const perLang = langs.slice(0, 3).map(({ lang }) => [lang,
+      idx.issues.filter(i => i.l === lang && fits(i) && !stars.has(i.r)).sort((a, b) => a.c - b.c).slice(0, 6)])
+
+    $('out').innerHTML = `
+      <div class="profile">
+        <img src="${esc(user.avatar_url)}&s=176" alt="">
+        <div>
+          <h2>${esc(user.name || user.login)}</h2>
+          <p>@${esc(user.login)} · ${user.public_repos} public repos · ${user.followers.toLocaleString()} followers</p>
+          <p class="verdict">${fresh
+            ? '<b>Fresh sprout detected.</b> Leading with first-timer and docs issues.'
+            : '<b>You\'ve been around.</b> Showing everything, quietest threads first.'}</p>
+        </div>
+        <div class="bars">${langs.length ? langs.slice(0, 5).map(l => `
+          <div class="bar"><span>${esc(l.lang)}</span><div><i style="width:${l.pct}%"></i></div><span>${l.pct}%</span></div>`).join('')
+          : '<p>No languages we index yet. Showing you the good stuff anyway.</p>'}
+        </div>
+      </div>
+      ${section('From repos you’ve starred', fromStars)}
+      ${perLang.map(([lang, items]) => section(`Because you write ${esc(lang)}`, items,
+        `./?lang=${encodeURIComponent(lang)}${kind ? `&kind=${kind}` : ''}&sort=quiet`)).join('')}
+      ${!langs.length ? section('Start anywhere', idx.issues.filter(i => i.k.includes('first')).slice(0, 9), './?kind=first') : ''}`
+  } catch (e) {
+    $('out').innerHTML = `<p class="error"><b>🫠</b>${esc(e.message)}</p>`
+  } finally {
+    $('go').disabled = false
+  }
+}
+
+$('form').addEventListener('submit', e => { e.preventDefault(); scan($('u').value.trim().replace(/^@/, '')) })
+const u = new URLSearchParams(location.search).get('u')
+if (u) { $('u').value = u; scan(u) }
+</script>
+</body>
+</html>

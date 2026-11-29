@@ -1,0 +1,118 @@
+// Builds site/issues.json: open issues nobody has grabbed yet.
+// Runs in CI every few hours. Visitors never touch the GitHub API for browsing,
+// so their rate limits stay as pristine as a fresh `git init`.
+import { writeFileSync } from 'node:fs'
+
+export const LANGS = ['JavaScript', 'TypeScript', 'Python', 'Go', 'Rust', 'Java', 'C++', 'C', 'C#',
+  'Ruby', 'PHP', 'Kotlin', 'Swift', 'Dart', 'Shell']
+const LABELS = '"good first issue","good-first-issue","beginner","easy","help wanted","documentation","docs"'
+const MIN_STARS = 300  // below this it's usually someone's homework repo
+const PER_REPO = 6     // one repo with 400 open "good first issue"s shouldn't hog the feed
+const CHUNK = 25       // repo: qualifiers OR together, and GitHub tolerates this many
+
+// Label names are chaos ("good-first-issue", "Good First Issue 🚀"), so sniff them.
+export const kindsOf = labels => {
+  const s = labels.join(' ')
+  const k = []
+  if (/good.?first|beginner|easy|starter|first.?timer|newcomer/i.test(s)) k.push('first')
+  if (/help.?wanted/i.test(s)) k.push('help')
+  if (/\bdocs?\b|documentation/i.test(s)) k.push('docs')
+  return k
+}
+
+// "can I work on this?" means someone already called dibs.
+// ponytail: regex over the last 5 comments, swap for a classifier if it misfires a lot
+const DIBS = /\b(assign (it |this )?(to )?me|i('| a)?m (working|on it)|i('d| would) (like|love) to (work|take|contribute|fix)|can i (work|take|pick)|let me (work|take|try)|i'?ll take (this|it))\b/i
+export const isClaimed = comments => comments.some(c => DIBS.test(c.body))
+
+export const slim = n => {
+  const g = n.labels.nodes.map(x => [x.name, x.color])
+  return {
+    u: n.url,
+    t: n.title,
+    r: n.repository.nameWithOwner,
+    s: n.repository.stargazerCount,
+    l: n.repository.primaryLanguage?.name ?? null,
+    c: n.comments.totalCount,
+    x: n.reactions.totalCount,
+    d: n.createdAt.slice(0, 10),
+    g,
+    k: kindsOf(g.map(x => x[0])),
+  }
+}
+
+const REPOS = `query($q:String!){ search(type:REPOSITORY, query:$q, first:100){ nodes{... on Repository{nameWithOwner}} } }`
+const ISSUES = `query($q:String!,$after:String){
+  search(type:ISSUE, query:$q, first:100, after:$after){
+    pageInfo{hasNextPage endCursor}
+    nodes{... on Issue{
+      url title createdAt
+      comments(last:5){totalCount nodes{body}}
+      reactions{totalCount}
+      labels(first:6){nodes{name color}}
+      repository{nameWithOwner stargazerCount isArchived primaryLanguage{name}}
+    }}
+  }
+}`
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+async function gql(query, variables) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { authorization: `bearer ${process.env.GITHUB_TOKEN}`, 'user-agent': 'unclaimed-crawler' },
+      body: JSON.stringify({ query, variables }),
+    })
+    const body = await res.json().catch(() => ({}))
+    await sleep(1200) // be the polite crawler you wish to see in the world
+    if (res.ok && body.data?.search) return body.data.search
+    console.warn(`retry ${attempt}:`, res.status, body.errors?.[0]?.message ?? body.message)
+    await sleep(20_000 * (attempt + 1)) // secondary rate limits want you to go touch grass
+  }
+  return null // one flaky query shouldn't sink the whole index
+}
+
+async function reposFor(lang, since) {
+  const names = new Set()
+  for (const has of ['good-first-issues:>0', 'help-wanted-issues:>0']) {
+    const res = await gql(REPOS, { q: `language:"${lang}" stars:>=${MIN_STARS} pushed:>${since} archived:false ${has} sort:stars` })
+    res?.nodes.forEach(n => names.add(n.nameWithOwner))
+  }
+  return [...names]
+}
+
+async function main() {
+  if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN missing. GitHub does not take IOUs.')
+  const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10) // dead repos don't review PRs
+  const byUrl = new Map()
+  for (const lang of LANGS) {
+    const repos = await reposFor(lang, since)
+    const perRepo = {}
+    let kept = 0
+    for (let i = 0; i < repos.length; i += CHUNK) {
+      const scope = repos.slice(i, i + CHUNK).map(r => `repo:${r}`).join(' ')
+      const q = `is:issue is:open no:assignee -linked:pr label:${LABELS} ${scope} sort:created-desc`
+      let after = null
+      for (let p = 0; p < 2; p++) {
+        const page = await gql(ISSUES, { q, after })
+        if (!page) break
+        for (const n of page.nodes) {
+          if (!n.url || byUrl.has(n.url) || n.repository.isArchived || isClaimed(n.comments.nodes)) continue
+          const r = n.repository.nameWithOwner
+          if ((perRepo[r] = (perRepo[r] ?? 0) + 1) > PER_REPO) continue
+          const issue = slim(n)
+          if (issue.k.length) { byUrl.set(n.url, issue); kept++ }
+        }
+        if (!page.pageInfo.hasNextPage) break
+        after = page.pageInfo.endCursor
+      }
+    }
+    console.log(`${lang.padEnd(10)} ${String(repos.length).padStart(3)} repos  +${kept} issues`)
+  }
+  const issues = [...byUrl.values()].sort((a, b) => b.d.localeCompare(a.d))
+  writeFileSync('site/issues.json', JSON.stringify({ at: new Date().toISOString(), issues }))
+  console.log(`wrote ${issues.length} issues. go forth and PR.`)
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main()
