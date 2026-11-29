@@ -85,11 +85,12 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 .lead + .lead { margin-top: 12px; color: var(--muted); }
 .lead a { position: relative; color: var(--ink); white-space: nowrap; }
 /* a pencil line, not an underline: an SVG stroke used as a mask so it takes the theme's blue */
-.lead a::after {
+.lead a::after, .sig .name::after {
   content: ""; position: absolute; left: -3px; right: -3px; bottom: -7px; height: 9px; background: var(--blue);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.8'/%3E%3C/filter%3E%3Cg filter='url(%23g)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3 6.2C38 3.4 74 7.6 112 5.1S172 3.8 197 5.7' stroke-width='2.3'/%3E%3Cpath d='M10 7.6C62 5.5 118 8 191 6.2' stroke-width='1.1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.8'/%3E%3C/filter%3E%3Cg filter='url(%23g)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3 6.2C38 3.4 74 7.6 112 5.1S172 3.8 197 5.7' stroke-width='2.3'/%3E%3Cpath d='M10 7.6C62 5.5 118 8 191 6.2' stroke-width='1.1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
   animation: sketch .8s .5s cubic-bezier(.6, .1, .2, 1) both;
 }
+.sig .name::after { bottom: -5px; transition: opacity .3s; }
 .lead a:hover::after { animation: resketch .45s cubic-bezier(.6, .1, .2, 1) both; } /* new name = the animation restarts */
 @keyframes sketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes resketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -270,6 +271,20 @@ dialog::backdrop { background: color-mix(in srgb, var(--ink) 25%, transparent); 
 footer { margin-top: 128px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 footer a { color: var(--muted); }
 footer a:hover { color: var(--ink); }
+
+/* the signature: pencil underline, a ring that draws itself on hover, then the credits write in */
+.sig { flex-basis: 100%; margin: 36px 0 8px; font: 400 22px/1.4 var(--serif); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
+.sig .name { position: relative; display: inline-block; margin: 0 .3em; color: var(--ink); outline: none; cursor: default; }
+.ring { position: absolute; left: -13px; top: -10px; width: calc(100% + 26px); height: calc(100% + 20px); overflow: visible; pointer-events: none; }
+.ring path { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s cubic-bezier(.6, .1, .2, 1), opacity 0s .4s; } /* opacity hides the round cap's leftover dot */
+.sig:hover .ring path, .name:focus-visible .ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s cubic-bezier(.6, .1, .2, 1), opacity 0s; }
+.sig:hover .name::after, .name:focus-visible::after { opacity: 0; }
+.tail { display: inline-block; white-space: pre; clip-path: inset(0 100% 0 0); transition: clip-path .3s cubic-bezier(.6, .1, .2, 1); }
+.sig:hover .tail, .sig:focus-within .tail { clip-path: inset(-20% -2% -20% 0); transition: clip-path .9s cubic-bezier(.6, .1, .2, 1) .55s; }
+.heart { display: inline-block; color: #e5484d; }
+.sig:hover .heart, .sig:focus-within .heart { animation: beat .7s 1.2s 2; }
+@keyframes beat { 30% { transform: scale(1.35); } 60% { transform: scale(.92); } }
+@media (hover: none) { .tail { clip-path: none; } }
 
 /* ── small screens: sidebar becomes a top bar ─────────── */
 @media (max-width: 900px) {
