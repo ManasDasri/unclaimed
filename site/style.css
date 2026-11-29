@@ -274,18 +274,13 @@ footer a { color: var(--muted); }
 footer a:hover { color: var(--ink); }
 
 /* the signature: pencil underline, a ring that draws itself on hover, then the credits write in */
-.sig { flex-basis: 100%; margin: 36px 0 8px; font: 400 22px/1.4 var(--serif); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
-.sig .name { position: relative; display: inline-block; margin: 0 .3em; color: var(--ink); outline: none; cursor: default; }
-.ring { position: absolute; left: -13px; top: -10px; width: calc(100% + 26px); height: calc(100% + 20px); overflow: visible; pointer-events: none; }
+.sig { flex-basis: 100%; margin: 28px 0 8px; font: 400 15px/1.4 var(--sans); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
+.sig .name { position: relative; display: inline-block; margin: 0 .55em; font-weight: 500; color: var(--ink); outline: none; cursor: default; }
+.ring { position: absolute; left: -9px; top: -6px; width: calc(100% + 18px); height: calc(100% + 12px); overflow: visible; pointer-events: none; }
 .ring path { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s cubic-bezier(.6, .1, .2, 1), opacity 0s .4s; } /* opacity hides the round cap's leftover dot */
-.sig:hover .ring path, .name:focus-visible .ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s cubic-bezier(.6, .1, .2, 1), opacity 0s; }
-.sig:hover .name::after, .name:focus-visible::after { opacity: 0; }
-.tail { display: inline-block; white-space: pre; clip-path: inset(0 100% 0 0); transition: clip-path .3s cubic-bezier(.6, .1, .2, 1); }
-.sig:hover .tail, .sig:focus-within .tail { clip-path: inset(-20% -2% -20% 0); transition: clip-path .9s cubic-bezier(.6, .1, .2, 1) .55s; }
-.heart { display: inline-block; color: #e5484d; }
-.sig:hover .heart, .sig:focus-within .heart { animation: beat .7s 1.2s 2; }
-@keyframes beat { 30% { transform: scale(1.35); } 60% { transform: scale(.92); } }
-@media (hover: none) { .tail { clip-path: none; } }
+.sig .name:hover .ring path, .name:focus-visible .ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s cubic-bezier(.6, .1, .2, 1), opacity 0s; }
+.sig .name:hover::after, .name:focus-visible::after { opacity: 0; }
+.heart { color: #e5484d; }
 
 /* ── small screens: sidebar becomes a top bar ─────────── */
 @media (max-width: 900px) {
