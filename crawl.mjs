@@ -114,6 +114,13 @@ async function main() {
   }
   const issues = [...byUrl.values()].sort((a, b) => b.d.localeCompare(a.d))
   writeFileSync('site/issues.json', JSON.stringify({ at: new Date().toISOString(), issues }))
+  // tiny sidecar so README badges show live numbers instead of ones I typed once and forgot
+  writeFileSync('site/stats.json', JSON.stringify({
+    count: issues.length,
+    repos: new Set(issues.map(i => i.r)).size,
+    languages: new Set(issues.map(i => i.l).filter(Boolean)).size,
+    at: new Date().toISOString(),
+  }))
   console.log(`wrote ${issues.length} issues. go forth and PR.`)
 }
 

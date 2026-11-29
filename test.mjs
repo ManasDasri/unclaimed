@@ -31,6 +31,7 @@ const issues = [
 assert.deepEqual(filter(issues, { lang: 'Go' }).map(i => i.r), ['a/b'])
 assert.deepEqual(filter(issues, { q: 'readme typo' }).map(i => i.r), ['a/b'])
 assert.deepEqual(filter(issues, { kind: 'first' }).map(i => i.r), ['c/d'])
+assert.deepEqual(filter(issues, { kind: 'saved' }, new Set(['x'])).map(i => i.r), [])
 assert.deepEqual(filter(issues, { sort: 'quiet' }).map(i => i.c), [0, 3])
 // newest mixes repos: a/b's second issue waits until c/d has had a turn
 const mixed = [...issues, { ...issues[1], t: 'c/d again', d: '2026-01-04' }]

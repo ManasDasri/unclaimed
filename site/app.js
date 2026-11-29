@@ -28,10 +28,10 @@ const SORTS = {
   loved: (a, b) => b.x - a.x,
 }
 
-export function filter(issues, { q = '', lang = '', kind = '', sort = 'new' } = {}) {
+export function filter(issues, { q = '', lang = '', kind = '', sort = 'new' } = {}, shortlist = new Set()) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const out = issues
-    .filter(i => (!lang || i.l === lang) && (!kind || i.k.includes(kind)) && words.every(w => i.hay.includes(w)))
+    .filter(i => (!lang || i.l === lang) && (!kind || (kind === 'saved' ? shortlist.has(i.u) : i.k.includes(kind))) && words.every(w => i.hay.includes(w)))
     .sort(SORTS[sort] ?? SORTS.new)
   if (sort !== 'new') return out
   // round-robin repos so one busy repo can't wallpaper the first page (sort is stable)
@@ -42,22 +42,104 @@ export function filter(issues, { q = '', lang = '', kind = '', sort = 'new' } = 
 const safeUrl = u => u.startsWith('https://github.com/') ? u : '#'
 const hex = c => /^[0-9a-f]{6}$/i.test(c) ? c : '888888'
 
+// Your shortlist lives in this browser only. Lose the browser, lose the list; no accounts, no regrets.
+const readSaved = () => { try { return JSON.parse(localStorage.getItem('saved') || '[]') } catch { return [] } }
+export const saved = new Set(readSaved())
+export function toggleSave(u) {
+  saved.has(u) ? saved.delete(u) : saved.add(u)
+  try { localStorage.setItem('saved', JSON.stringify([...saved])) } catch {}
+  return saved.has(u)
+}
+
+// The title link stretches over the whole card; the save button floats above it.
 export const card = i => `
-<a class="card" href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">
+<article class="card">
   <div class="card-top">
     <img src="https://github.com/${encodeURIComponent(i.r.split('/')[0])}.png?size=40" alt="" loading="lazy" width="20" height="20">
     <span class="repo">${esc(i.r)}</span>
     <span class="stars" title="${i.s} stars">★ ${compact(i.s)}</span>
   </div>
-  <h3>${esc(i.t)}</h3>
+  <h3><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
   <div class="tags">${i.g.slice(0, 3).map(([n, c]) => `<span class="tag"><i style="background:#${hex(c)}"></i>${esc(n)}</span>`).join('')}</div>
-  <div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>${i.l ? `<span>${esc(i.l)}</span>` : ''}<span class="go">Open ↗</span></div>
-</a>`
+  <div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>
+    <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saved.has(i.u) ? '■ Saved' : '□ Save'}</button></div>
+</article>`
+
+// Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.
+export function interact(root, onSave = () => {}) {
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.save'); if (!b) return
+    const on = toggleSave(b.dataset.u)
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '■ Saved' : '□ Save'
+    onSave()
+  })
+  root.addEventListener('pointermove', e => {
+    const c = e.target.closest('.card'); if (!c) return
+    const r = c.getBoundingClientRect()
+    c.style.setProperty('--x', `${e.clientX - r.left}px`); c.style.setProperty('--y', `${e.clientY - r.top}px`)
+  })
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, select, textarea') || e.target.closest('[role=listbox]')) return
+    const links = [...root.querySelectorAll('.card h3 a')], at = links.indexOf(document.activeElement)
+    if (e.key === 'j' || e.key === 'k') {
+      const next = links[Math.max(0, Math.min(links.length - 1, at + (e.key === 'j' ? 1 : -1)))]
+      next?.focus(); next?.closest('.card').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+    if (e.key === 's' && at >= 0) links[at].closest('.card').querySelector('.save').click()
+  })
+}
+
+// Numbers that tick up instead of teleporting. 600ms of joy.
+export function countUp(el, to) {
+  const from = Number(el.dataset.n || 0), t0 = performance.now()
+  el.dataset.n = to
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to.toLocaleString(); return }
+  const tick = t => {
+    const k = Math.min(1, (t - t0) / 600), eased = 1 - (1 - k) ** 3
+    el.textContent = Math.round(from + (to - from) * eased).toLocaleString()
+    if (k < 1) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
 
 // Sidebar footer: how stale is the index? Honesty in 11px mono.
 export const status = () => loadIndex().then(idx => {
   document.querySelector('.status span').textContent = `Index · ${ago(idx.at) === 'today' ? 'fresh today' : ago(idx.at)}`
 }).catch(() => {})
+
+// Light/dark toggle. Starts from the system, remembers what you picked.
+export function theme() {
+  const btn = document.getElementById('theme'), root = document.documentElement
+  const current = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  const SUN = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>'
+  const MOON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>'
+  const label = () => { btn.innerHTML = current() === 'dark' ? `${SUN}<span class="label">Light</span>` : `${MOON}<span class="label">Dark</span>` }
+  btn.addEventListener('click', () => {
+    root.dataset.theme = current() === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('theme', root.dataset.theme) } catch {}
+    label()
+  })
+  label()
+}
+
+// Sidebar folds into a rail and springs back. Click the tab or press [ .
+export function fold() {
+  const root = document.documentElement, btn = document.getElementById('fold')
+  const sync = () => {
+    const folded = root.classList.contains('folded')
+    btn.setAttribute('aria-expanded', !folded)
+    btn.setAttribute('aria-label', folded ? 'Expand sidebar' : 'Collapse sidebar')
+  }
+  const toggle = () => {
+    root.classList.add('folding') // only animate on purpose, never on page load
+    root.classList.toggle('folded')
+    try { localStorage.setItem('folded', root.classList.contains('folded') ? '1' : '0') } catch {}
+    sync()
+  }
+  btn.addEventListener('click', toggle)
+  addEventListener('keydown', e => { if (e.key === '[' && !e.target.matches('input, select, textarea') && !e.target.closest('[role=listbox]')) toggle() })
+  sync()
+}
 
 // Scan page: repos → weighted language share. Forks don't count; you didn't write those.
 // Some languages live under a bigger roof in the index.
