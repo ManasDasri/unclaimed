@@ -59,43 +59,6 @@ export const status = () => loadIndex().then(idx => {
   document.querySelector('.status span').textContent = `Index · ${ago(idx.at) === 'today' ? 'fresh today' : ago(idx.at)}`
 }).catch(() => {})
 
-// The hero drawing: a mess of issues goes in, four gates, a few blue ones come out.
-// Seeded so it's the same doodle on every visit, like a good logo.
-export function diagram() {
-  let seed = 7
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const GATES = [380, 450, 520, 590], MID = 150, N = 44
-  const gateNames = ['no assignee', 'no linked pr', 'no dibs', 'active repo']
-  const bez = (p, t) => { const u = 1 - t; return u * u * u * p[0] + 3 * u * u * t * p[1] + 3 * u * t * t * p[2] + t * t * t * p[3] }
-  let wires = '', bits = '', live = ''
-  for (let n = 0; n < N; n++) {
-    const y0 = 20 + rnd() * 260, yc = MID - 70 + rnd() * 140
-    const survives = n % 11 === 0 ? 4 : Math.floor(rnd() * 4) // how many gates this issue clears
-    let d = `M0 ${y0.toFixed(1)} C150 ${y0.toFixed(1)} 230 ${yc.toFixed(1)} ${GATES[0]} ${yc.toFixed(1)}`
-    let y = yc
-    for (let g = 0; g < survives && g < 3; g++) { y = MID + (y - MID) * .5; d += ` L${GATES[g + 1]} ${y.toFixed(1)}` }
-    if (survives === 4) live += `<path class="live" d="M${GATES[3]} ${y.toFixed(1)} C640 ${y.toFixed(1)} 650 ${MID} 700 ${MID}"/>`
-    wires += `<path class="wire${survives ? '' : ' dead'}" d="${d}"/>`
-    if (n % 2) {
-      const t = .15 + rnd() * .6, x = bez([0, 150, 230, GATES[0]], t), by = bez([y0, y0, yc, yc], t)
-      bits += `<rect class="bit${rnd() < .12 ? ' b' : ''}" x="${(x - 6).toFixed(1)}" y="${(by - 2.5).toFixed(1)}" width="12" height="5" transform="rotate(${(rnd() * 30 - 15).toFixed(0)} ${x.toFixed(0)} ${by.toFixed(0)})"/>`
-    }
-  }
-  const gates = GATES.map((x, i) => `
-    <path class="gate-side" d="M${x} 62 l14 -12 v196 l-14 12z"/>
-    <text x="${x - 4}" y="${i % 2 ? 288 : 40}" ${i === 2 ? 'class="k"' : ''}>${gateNames[i]}</text>`).join('')
-  const tiles = Array.from({ length: 9 }, (_, i) => {
-    const x = 712 + i * 32
-    return `<path class="tile${[2, 5, 8].includes(i) ? ' o' : ''}" d="M${x} ${MID + 4} l8 -8 h16 l-8 8z"/>`
-  }).join('')
-  return `<svg class="diagram" viewBox="0 0 1010 300" role="img" aria-label="Open issues flow through four filters: no assignee, no linked PR, no dibs in the comments, active repo. A few come out the other side.">
-    ${wires}${bits}${live}${gates}
-    <path class="wire" d="M700 ${MID} H1000"/>${tiles}
-    <rect x="994" y="${MID - 6}" width="12" height="12" fill="none" stroke="var(--blue)" stroke-dasharray="2 2"/>
-    <text x="0" y="296">open issues</text><text x="700" y="${MID + 30}">unclaimed</text><text x="958" y="${MID - 16}" class="k">you</text>
-  </svg>`
-}
-
 // Scan page: repos → weighted language share. Forks don't count; you didn't write those.
 // Some languages live under a bigger roof in the index.
 const ALIAS = { 'Jupyter Notebook': 'Python', Vue: 'TypeScript', Svelte: 'TypeScript', HTML: 'JavaScript',

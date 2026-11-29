@@ -38,7 +38,6 @@
       <label class="cmd"><span aria-hidden="true">&gt;</span><input id="q" type="search" placeholder="search issues, repos, labels…" aria-label="Search issues" autocomplete="off"><kbd>/</kbd></label>
     </div>
 
-    <div id="diagram"></div>
 
     <div class="langs-head mono"><span>Find issues in</span><span id="totals"></span></div>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
@@ -112,7 +111,7 @@ repo:… sort:created-desc</pre>
 </div>
 
 <script type="module">
-import { loadIndex, filter, card, esc, diagram, status } from './app.js'
+import { loadIndex, filter, card, esc, status } from './app.js'
 
 const PAGE = 30
 const $ = id => document.getElementById(id)
@@ -120,7 +119,6 @@ const params = new URLSearchParams(location.search)
 const state = { q: params.get('q') ?? '', lang: params.get('lang') ?? '', kind: params.get('kind') ?? '', sort: params.get('sort') ?? 'new' }
 let all = [], shown = 0, results = []
 
-$('diagram').innerHTML = diagram()
 status()
 
 const press = (group, v) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))

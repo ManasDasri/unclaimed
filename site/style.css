@@ -74,25 +74,8 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 .cmd input::placeholder { color: var(--faint); }
 .cmd kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line-2); background: var(--card); padding: 2px 7px; border-radius: 2px; }
 
-/* ── the pipeline drawing ─────────────────────────────── */
-.diagram { margin: 64px 0 0 -2px; width: 100%; height: auto; display: block; overflow: visible; }
-.diagram .wire { fill: none; stroke: var(--line-2); stroke-width: 1; }
-.diagram .wire.dead { stroke: var(--line); }
-.diagram .live { fill: none; stroke: var(--blue); stroke-width: 1.2; stroke-dasharray: 4 6; animation: flow 1.6s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -20; } }
-.diagram .bit { fill: var(--card); stroke: var(--faint); stroke-width: .8; }
-.diagram .bit.b { fill: var(--blue-soft); stroke: var(--blue); }
-.diagram .gate { fill: color-mix(in srgb, var(--bg) 82%, transparent); stroke: var(--ink); stroke-width: 1; }
-.diagram .gate-side { fill: var(--panel); stroke: var(--ink); stroke-width: 1; }
-.diagram .tile { fill: var(--blue); stroke: var(--blue); }
-.diagram .tile.o { fill: var(--card); stroke: var(--faint); }
-.diagram .tile:nth-of-type(3n) { animation: blink 3s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: .35; } }
-.diagram text { font: 9.5px var(--mono); letter-spacing: .06em; fill: var(--faint); text-transform: uppercase; }
-.diagram text.k { fill: var(--ink); }
-
 /* ── language panel ───────────────────────────────────── */
-.langs-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 72px 0 14px; }
+.langs-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 80px 0 14px; }
 .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .langs button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 18px 20px; border: 0; background: var(--panel); cursor: pointer; font-size: 14.5px; color: var(--muted); text-align: left; transition: background .15s, color .15s; }
 .langs button:hover { color: var(--ink); background: color-mix(in srgb, var(--panel) 50%, var(--card)); }
@@ -199,7 +182,6 @@ footer a:hover { color: var(--ink); }
   main { padding-top: 48px; }
   .profile { grid-template-columns: auto 1fr; }
   .pixels { grid-column: 1 / -1; }
-  .diagram text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
