@@ -113,7 +113,11 @@ async function main() {
     console.log(`${lang.padEnd(10)} ${String(repos.length).padStart(3)} repos  +${kept} issues`)
   }
   const issues = [...byUrl.values()].sort((a, b) => b.d.localeCompare(a.d))
-  writeFileSync('site/issues.json', JSON.stringify({ at: new Date().toISOString(), issues }))
+  await write({ at: new Date().toISOString(), issues })
+}
+
+async function write(idx) {
+  writeFileSync('site/issues.json', JSON.stringify(idx))
   // our own star count, fetched here so visitors don't spend their rate limit on vanity
   const me = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY ?? 'ManasDasri/unclaimed'}`, {
     headers: { authorization: `bearer ${process.env.GITHUB_TOKEN}`, 'user-agent': 'unclaimed-crawler' },
@@ -121,12 +125,27 @@ async function main() {
   // tiny sidecar so README badges show live numbers instead of ones I typed once and forgot
   writeFileSync('site/stats.json', JSON.stringify({
     stars: me.stargazers_count ?? null,
-    count: issues.length,
-    repos: new Set(issues.map(i => i.r)).size,
-    languages: new Set(issues.map(i => i.l).filter(Boolean)).size,
-    at: new Date().toISOString(),
+    count: idx.issues.length,
+    repos: new Set(idx.issues.map(i => i.r)).size,
+    languages: new Set(idx.issues.map(i => i.l).filter(Boolean)).size,
+    at: idx.at,
   }))
-  console.log(`wrote ${issues.length} issues. go forth and PR.`)
+  console.log(`wrote ${idx.issues.length} issues. go forth and PR.`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main()
+// Code-only deploys reuse the live index instead of re-crawling for 15 minutes.
+// Filters still re-run, so a rule change applies to old data too. No live index? Crawl for real.
+const LIVE = 'https://www.algorithmicbit.tech/unclaimed/issues.json'
+async function reuse() {
+  try {
+    const idx = await fetch(LIVE).then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
+    idx.issues = idx.issues.filter(i => i.k.length && !isBusy(i.g.map(g => g[0])))
+    console.log(`reusing live index from ${idx.at}`)
+    await write(idx)
+  } catch (e) {
+    console.warn(`live index unavailable (${e.message}), crawling instead`)
+    await main()
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.argv.includes('--reuse') ? reuse() : main()

@@ -28,7 +28,8 @@ jobs:
         with:
           node-version: 22
       - run: node test.mjs
-      - run: node crawl.mjs
+      # pushes reuse the live index (~1 min deploy); the schedule and manual runs do the full crawl
+      - run: node crawl.mjs ${{ github.event_name == 'push' && '--reuse' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
