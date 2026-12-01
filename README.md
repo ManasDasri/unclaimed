@@ -59,6 +59,11 @@ Every issue in the index passed all of these checks the last time the crawler ra
 
 To keep one huge project from filling the feed, it takes at most 6 issues per repo per language.
 
+Some signs can't be filtered without throwing away good issues, so cards show them instead:
+
+- **Might already be taken**: an open pull request mentions the issue without formally linking it (no "fixes #123"), so `-linked:pr` can't see it.
+- **Lively thread**: the issue has 5 or more comments. Nobody has called dibs, but it's worth a skim.
+
 > [!NOTE]
 > It's a heuristic, not a promise. Someone may have claimed an issue on Discord, or five minutes ago. Skim the thread before you start, and say hi to the maintainers.
 

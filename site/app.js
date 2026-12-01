@@ -55,6 +55,14 @@ export const tagsOf = i => `<div class="tags">${i.g.slice(0, 3).map(([n, c]) =>
   `<span class="tag"><i style="background:#${hex(c)}"></i>${esc(n)}</span>`).join('')}</div>`
 export const metaOf = i => `<div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>
   <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saved.has(i.u) ? '■ Saved' : '□ Save'}</button></div>`
+// Our filters can't see everything (a PR that never says "fixes #123", a claim on Discord),
+// so say so on the card whenever there's a hint someone got there first.
+// Two tiers so the note stays rare enough to mean something (~9% amber, ~23% grey in practice).
+export const BUSY = 5
+export const riskOf = i =>
+  i.p ? `<p class="risk"><i></i>Might already be taken · ${i.p} open PR${i.p === 1 ? ' mentions' : 's mention'} it</p>`
+  : i.c >= BUSY ? `<p class="risk soft"><i></i>Lively thread · skim the ${i.c} comments first</p>`
+  : ''
 export { safeUrl, compact as short }
 
 // The title link stretches over the whole card; the save button floats above it.
@@ -66,7 +74,7 @@ export const card = i => `
     <span class="stars" title="${i.s} stars">★ ${compact(i.s)}</span>
   </div>
   <h3><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
-  ${tagsOf(i)}${metaOf(i)}
+  ${tagsOf(i)}${metaOf(i)}${riskOf(i)}
 </article>`
 
 // Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.
@@ -76,11 +84,6 @@ export function interact(root, onSave = () => {}) {
     const on = toggleSave(b.dataset.u)
     b.setAttribute('aria-pressed', on); b.textContent = on ? '■ Saved' : '□ Save'
     onSave()
-  })
-  root.addEventListener('pointermove', e => {
-    const c = e.target.closest('.card'); if (!c) return
-    const r = c.getBoundingClientRect()
-    c.style.setProperty('--x', `${e.clientX - r.left}px`); c.style.setProperty('--y', `${e.clientY - r.top}px`)
   })
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, select, textarea') || e.target.closest('[role=listbox]')) return

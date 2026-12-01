@@ -27,6 +27,10 @@ export const isClaimed = comments => comments.some(c => DIBS.test(c.body))
 // labels that mean "taken" or "don't bother", whatever the comments say
 export const isBusy = labels => labels.some(l => /in.?progress|claimed|assigned|\bwip\b|blocked|on.?hold|duplicate|wont.?fix|won't fix|invalid|stale/i.test(l))
 
+// PRs that mention the issue without "fixes #123" never show up in -linked:pr, so count them here
+// nodes can be null: GitHub hides mentions from deleted PRs or private repos
+export const openPRs = n => (n.timelineItems?.nodes ?? []).filter(e => e?.source?.state === 'OPEN').length
+
 export const slim = n => {
   const g = n.labels.nodes.map(x => [x.name, x.color])
   return {
@@ -48,7 +52,7 @@ const ISSUES = `query($q:String!,$after:String){
   search(type:ISSUE, query:$q, first:100, after:$after){
     pageInfo{hasNextPage endCursor}
     nodes{... on Issue{
-      url title createdAt
+      id url title createdAt
       comments(last:5){totalCount nodes{body}}
       reactions{totalCount}
       labels(first:6){nodes{name color}}
@@ -56,10 +60,14 @@ const ISSUES = `query($q:String!,$after:String){
     }}
   }
 }`
+// second pass, kept issues only: the timeline made the search query heavy enough to 502
+const MENTIONS = `query($ids:[ID!]!){ nodes(ids:$ids){ ... on Issue{ id
+  timelineItems(itemTypes:[CROSS_REFERENCED_EVENT], last:10){nodes{... on CrossReferencedEvent{source{... on PullRequest{state}}}}}
+} } }`
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
-async function gql(query, variables) {
+async function gql(query, variables, pick = d => d?.search) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch('https://api.github.com/graphql', {
       method: 'POST',
@@ -68,7 +76,7 @@ async function gql(query, variables) {
     })
     const body = await res.json().catch(() => ({}))
     await sleep(1200) // be the polite crawler you wish to see in the world
-    if (res.ok && body.data?.search) return body.data.search
+    if (res.ok && pick(body.data)) return pick(body.data) // partial data (a deleted issue) is still data
     console.warn(`retry ${attempt}:`, res.status, body.errors?.[0]?.message ?? body.message)
     await sleep(20_000 * (attempt + 1)) // secondary rate limits want you to go touch grass
   }
@@ -87,7 +95,7 @@ async function reposFor(lang, since) {
 async function main() {
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN missing. GitHub does not take IOUs.')
   const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10) // dead repos don't review PRs
-  const byUrl = new Map()
+  const byUrl = new Map(), byId = new Map()
   for (const lang of LANGS) {
     const repos = await reposFor(lang, since)
     const perRepo = {}
@@ -104,7 +112,7 @@ async function main() {
           const r = n.repository.nameWithOwner
           if ((perRepo[r] = (perRepo[r] ?? 0) + 1) > PER_REPO) continue
           const issue = slim(n)
-          if (issue.k.length && !isBusy(issue.g.map(g => g[0]))) { byUrl.set(n.url, issue); kept++ }
+          if (issue.k.length && !isBusy(issue.g.map(g => g[0]))) { byUrl.set(n.url, issue); byId.set(n.id, issue); kept++ }
         }
         if (!page.pageInfo.hasNextPage) break
         after = page.pageInfo.endCursor
@@ -112,6 +120,17 @@ async function main() {
     }
     console.log(`${lang.padEnd(10)} ${String(repos.length).padStart(3)} repos  +${kept} issues`)
   }
+  // which survivors have an open PR mentioning them? flagged on the card, not dropped:
+  // a mention can be unrelated, so the reader gets to decide
+  const ids = [...byId.keys()]
+  let flagged = 0
+  for (let i = 0; i < ids.length; i += 100) {
+    for (const n of await gql(MENTIONS, { ids: ids.slice(i, i + 100) }, d => d?.nodes) ?? []) {
+      const p = n ? openPRs(n) : 0
+      if (p) { byId.get(n.id).p = p; flagged++ } // only set when > 0: most issues don't need the bytes
+    }
+  }
+  console.log(`${flagged} issues have an open PR mentioning them`)
   const issues = [...byUrl.values()].sort((a, b) => b.d.localeCompare(a.d))
   await write({ at: new Date().toISOString(), issues })
 }

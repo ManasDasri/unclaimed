@@ -1,7 +1,7 @@
 // node test.mjs — if this goes quiet, everything passed. Silence is golden.
 import assert from 'node:assert/strict'
-import { isClaimed, isBusy, kindsOf } from './crawl.mjs'
-import { esc, filter, topLangs, ago } from './site/app.js'
+import { isClaimed, isBusy, kindsOf, openPRs } from './crawl.mjs'
+import { esc, filter, topLangs, ago, riskOf } from './site/app.js'
 
 // dibs detection
 for (const body of ['Can I work on this?', "I'd like to work on this one", 'please assign this to me', "I'm working on it", "I'll take this"])
@@ -49,3 +49,18 @@ const langs = topLangs([
 assert.deepEqual(langs, [{ lang: 'Python', pct: 75 }, { lang: 'Go', pct: 25 }])
 
 assert.equal(ago('2026-05-29', now), '3d ago')
+
+// open PRs that only mention an issue (no "fixes #123") still count as a sign it's taken
+const ev = (...states) => ({ timelineItems: { nodes: states.map(state => ({ source: { state } })) } })
+assert.equal(openPRs(ev('OPEN', 'MERGED', 'OPEN', 'CLOSED')), 2)
+assert.equal(openPRs(ev()), 0)
+assert.equal(openPRs({ timelineItems: { nodes: [{}] } }), 0) // cross-ref from an issue, not a PR
+assert.equal(openPRs({}), 0)
+assert.equal(openPRs({ timelineItems: { nodes: [null, { source: { state: 'OPEN' } }] } }), 1) // GitHub nulls hidden mentions
+
+// the "might be taken" note: an open PR beats a busy thread, a quiet issue gets no note
+assert.match(riskOf({ p: 1, c: 9 }), /Might already be taken · 1 open PR mentions it/)
+assert.match(riskOf({ p: 2, c: 0 }), /2 open PRs mention it/)
+assert.match(riskOf({ c: 5 }), /class="risk soft".*skim the 5 comments/)
+assert.equal(riskOf({ c: 4 }), '')
+assert.equal(riskOf({ c: 0 }), '')
