@@ -45,10 +45,10 @@ aside {
   box-shadow: 0 1px 2px rgba(9, 17, 32, .04), 0 18px 48px -24px rgba(9, 17, 32, .28);
 }
 .logo { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; letter-spacing: -.02em; margin-bottom: 36px; }
-.logo { margin-left: -7px; gap: 5px; } /* the 30px tile bleeds 7px left so its centre sits on the 16px icon column, inside the clip box */
+.logo { margin-left: -7px; gap: 5px; } /* the 30px mark bleeds 7px left so its centre sits on the 16px icon column, inside the clip box */
 .folded .logo { overflow: visible; }
 .folded .logo .label { display: none; }
-.logo .mark { flex: none; width: 30px; height: 30px; margin: -5px 0; border-radius: var(--r-md); }
+.logo .mark { flex: none; width: 30px; height: 30px; margin: -5px 0; display: grid; place-items: center; padding-bottom: 8px; font: italic 400 32px/1 var(--serif); color: var(--ink); } /* the mark is just a serif u */
 aside nav, .logo { overflow: hidden; } /* hidden labels must not stretch the folded rail */
 aside nav { display: grid; gap: 2px; }
 aside nav a { display: flex; align-items: center; gap: 12px; padding: 7px 0; color: var(--muted); transition: color .15s; }
