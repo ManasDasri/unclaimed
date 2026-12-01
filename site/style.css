@@ -111,10 +111,9 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 
 /* ── language panel ───────────────────────────────────── */
 .langs-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 80px 0 14px; }
-.langs { position: relative; overflow: hidden; border-radius: var(--r-lg); display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));  }
-.langs::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; } /* one clean outline over the clipped cells */
-.langs button { margin: 0 -1px -1px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 18px 20px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); cursor: pointer; font-size: 14.5px; color: var(--muted); text-align: left; transition: background .15s, color .15s; }
-.langs button:hover { color: var(--ink); background: color-mix(in srgb, var(--panel) 50%, var(--card)); }
+.langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.langs button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 16px; border: 0; border-radius: var(--r-md); background: transparent; cursor: pointer; font-size: 14.5px; color: var(--muted); text-align: left; transition: background .15s, color .15s, box-shadow .15s; }
+.langs button:hover { color: var(--ink); background: color-mix(in srgb, var(--card) 60%, transparent); }
 .langs button[aria-pressed="true"] { background: var(--card); color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .langs small { font: 11px var(--mono); color: var(--faint); }
 
