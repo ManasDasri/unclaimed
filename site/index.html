@@ -134,7 +134,7 @@ repo:… sort:created-desc</pre>
 </div>
 
 <script type="module">
-import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, safeUrl, short } from './app.js?v=dev'
+import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, riskOf, safeUrl, short } from './app.js?v=dev'
 
 // "Show more" after 7 rows of the folded-sidebar grid. With the sidebar open the batch
 // rounds up to whole rows, so the last row is never half empty.
@@ -285,7 +285,7 @@ function surprise() {
     dlg.classList.add('landed')
     $('pickState').lastChild.textContent = 'The dice have spoken'
     $('pickCount').textContent = `★ ${short(final.s)}`
-    $('pickDetail').innerHTML = tagsOf(final) + metaOf(final)
+    $('pickDetail').innerHTML = tagsOf(final) + metaOf(final) + riskOf(final)
   }
   spin()
 }
