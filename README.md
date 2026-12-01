@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="44" height="44" alt="">
+<img src="docs/logo.jpg" width="96" height="96" alt="unclaimed logo: a serif u inside square brackets with an orange orbit">
 
 # unclaimed
 
