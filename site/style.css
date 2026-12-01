@@ -53,8 +53,6 @@ aside nav hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .ico.fill { fill: currentColor; stroke: none; }
 aside nav .star .ico { transition: transform .5s cubic-bezier(.34, 1.6, .64, 1), fill .2s, stroke .2s; }
 aside nav .star:hover .ico { fill: #f5b301; stroke: #f5b301; transform: rotate(72deg) scale(1.15); }
-aside nav .label b { font-weight: 400; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 99px; }
-aside nav .label b:empty { display: none; }
 .label { white-space: nowrap; transition: opacity .25s ease, transform .4s cubic-bezier(.34, 1.4, .64, 1); }
 .folded aside .label { opacity: 0; transform: translateX(-8px); pointer-events: none; transition-duration: .12s; }
 /* labels come back one after another when the panel pops open */

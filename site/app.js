@@ -110,10 +110,6 @@ export function countUp(el, to) {
 export const status = () => loadIndex().then(idx => {
   document.querySelector('.status span').textContent = `Index · ${ago(idx.at) === 'today' ? 'fresh today' : ago(idx.at)}`
 }).catch(() => {})
-  .then(() => fetch('stats.json')).then(r => r.ok && r.json()).then(st => {
-    const el = document.getElementById('stars')
-    if (el && st?.stars > 0) el.textContent = compact(st.stars) // a '0' pill is just sad
-  }).catch(() => {}) // no stats yet? the star still works, it just doesn't brag
 
 // Light/dark toggle. Starts from the system, remembers what you picked.
 export function theme() {
