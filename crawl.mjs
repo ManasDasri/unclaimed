@@ -154,7 +154,7 @@ async function write(idx) {
 
 // Code-only deploys reuse the live index instead of re-crawling for 15 minutes.
 // Filters still re-run, so a rule change applies to old data too. No live index? Crawl for real.
-const LIVE = 'https://www.algorithmicbit.tech/unclaimed/issues.json'
+const LIVE = 'https://unclaimed.nyxenn.xyz/issues.json'
 async function reuse() {
   try {
     const idx = await fetch(LIVE).then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
