@@ -6,10 +6,10 @@
 
 **Open source issues nobody has claimed yet.**
 
-[![Live site](https://img.shields.io/badge/live-algorithmicbit.tech%2Funclaimed-1a4cf0?style=flat-square)](https://www.algorithmicbit.tech/unclaimed/)
-[![Unclaimed issues](https://img.shields.io/badge/dynamic/json?style=flat-square&color=1a4cf0&label=unclaimed%20issues&query=%24.count&url=https%3A%2F%2Fwww.algorithmicbit.tech%2Funclaimed%2Fstats.json)](https://www.algorithmicbit.tech/unclaimed/)
-[![Repos](https://img.shields.io/badge/dynamic/json?style=flat-square&color=091120&label=repos&query=%24.repos&url=https%3A%2F%2Fwww.algorithmicbit.tech%2Funclaimed%2Fstats.json)](https://www.algorithmicbit.tech/unclaimed/)
-[![Languages](https://img.shields.io/badge/dynamic/json?style=flat-square&color=091120&label=languages&query=%24.languages&url=https%3A%2F%2Fwww.algorithmicbit.tech%2Funclaimed%2Fstats.json)](https://www.algorithmicbit.tech/unclaimed/)
+[![Live site](https://img.shields.io/badge/live-unclaimed.nyxenn.xyz-1a4cf0?style=flat-square)](https://unclaimed.nyxenn.xyz/)
+[![Unclaimed issues](https://img.shields.io/badge/dynamic/json?style=flat-square&color=1a4cf0&label=unclaimed%20issues&query=%24.count&url=https%3A%2F%2Funclaimed.nyxenn.xyz%2Fstats.json)](https://unclaimed.nyxenn.xyz/)
+[![Repos](https://img.shields.io/badge/dynamic/json?style=flat-square&color=091120&label=repos&query=%24.repos&url=https%3A%2F%2Funclaimed.nyxenn.xyz%2Fstats.json)](https://unclaimed.nyxenn.xyz/)
+[![Languages](https://img.shields.io/badge/dynamic/json?style=flat-square&color=091120&label=languages&query=%24.languages&url=https%3A%2F%2Funclaimed.nyxenn.xyz%2Fstats.json)](https://unclaimed.nyxenn.xyz/)
 <br>
 [![Crawl & deploy](https://img.shields.io/github/actions/workflow/status/ManasDasri/unclaimed/pages.yml?style=flat-square&label=crawl%20%26%20deploy)](https://github.com/ManasDasri/unclaimed/actions/workflows/pages.yml)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](package.json)
