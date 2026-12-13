@@ -9,18 +9,21 @@
 <meta property="og:description" content="Open source issues nobody has claimed yet.">
 <meta property="og:image" content="https://unclaimed.nyxenn.xyz/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Geist+Mono:wght@400;500&family=Mona+Sans:wght@400;500;600&display=swap">
 <script>try { const r = document.documentElement; r.dataset.theme = localStorage.getItem('theme') || ''; r.classList.toggle('folded', localStorage.getItem('folded') === '1') } catch {} /* before paint: no flash */</script>
+<link rel="stylesheet" href="popconui.css">
 <link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
 <div class="shell">
   <aside id="side">
-    <a class="logo" href="./" title="unclaimed"><span class="mark" aria-hidden="true">u</span><span class="label">unclaimed</span></a>
+    <a class="logo" href="./" title="unclaimed"><span class="mark"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M8 34V19A11 11 0 0 1 19 8h15M66 8h15a11 11 0 0 1 11 11v15M92 66v15a11 11 0 0 1-11 11H66M34 92H19A11 11 0 0 1 8 81V66" stroke="currentColor" stroke-width="8.5" stroke-linecap="round"/><path d="M50 22c2.9 14.6 10.5 22.2 27 28-16.5 5.8-24.1 13.4-27 28-2.9-14.6-10.5-22.2-27-28 16.5-5.8 24.1-13.4 27-28z" class="star"/></svg>
+</span><span class="label">unclaimed</span></a>
     <button class="fold" id="fold" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Fold sidebar  [ ]"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4.5 6 8l3.5 3.5"/></svg></button>
     <nav>
       <a href="./" aria-current="page" title="Explore"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/></svg><span class="label">Explore</span></a>
@@ -40,7 +43,7 @@
     <p class="lead">unclaimed is an index of open GitHub issues with no assignee, no linked pull request and nobody calling dibs in the comments.</p>
     <p class="lead">Pick a language, find something that fits, open your first (or fiftieth) pull request. Rebuilt from the GitHub API <a href="https://github.com/ManasDasri/unclaimed/blob/main/.github/workflows/pages.yml">every six hours</a>.</p>
     <div class="actions">
-      <a class="btn primary" href="scan.html">Scan my GitHub <span aria-hidden="true">↗</span></a>
+      <a class="btn primary" href="scan.html">Scan my GitHub <span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><g class="pc pc-fly"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></g></svg></span></a>
       <a class="btn" href="#how">How we pick</a>
       <label class="cmd"><span aria-hidden="true">&gt;</span><input id="q" type="search" placeholder="search issues, repos, labels…" aria-label="Search issues" autocomplete="off"><kbd>/</kbd></label>
     </div>
@@ -62,7 +65,7 @@
         <button data-v="saved">Saved<span class="n" id="savedN"></span></button>
       </div>
       <div class="tools">
-      <button class="btn small" id="lucky" type="button">⚄ Surprise me</button>
+      <button class="btn small" id="lucky" type="button"><span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><g class="pc pc-spin"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="2.6"/></g></svg></span>Surprise me</button>
       <div class="picker" id="sortPicker">
         <button class="picker-btn" id="sortBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortList"><span class="mono">Sort</span><span id="sortLabel">Newest</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
         <ul class="picker-list" id="sortList" role="listbox" aria-label="Sort issues" tabindex="-1">
@@ -122,7 +125,7 @@ repo:… sort:created-desc</pre>
       <div class="pick-head mono"><span id="pickState"><i class="die" aria-hidden="true"></i><span>Rolling</span></span><span id="pickCount"></span></div>
       <div class="reel" id="reel" aria-live="polite"></div>
       <div class="pick-detail" id="pickDetail"></div>
-      <div class="pick-actions"><button class="btn" id="again" type="button">Roll again</button><a class="btn primary" id="go" target="_blank" rel="noopener">Open issue ↗</a></div>
+      <div class="pick-actions"><button class="btn" id="again" type="button"><span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><g class="pc pc-spin"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="2.6"/></g></svg></span>Roll again</button><a class="btn primary" id="go" target="_blank" rel="noopener">Open issue <span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><g class="pc pc-fly"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></g></svg></span></a></div>
     </dialog>
 
     <footer class="mono">

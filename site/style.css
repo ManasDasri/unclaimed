@@ -16,8 +16,8 @@
   --r-md: 8px;  /* buttons, inputs, menus */
   --r-sm: 5px;  /* tags, keycaps, avatars */
   --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.8'/%3E%3C/filter%3E%3Cg filter='url(%23g)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3 6.2C38 3.4 74 7.6 112 5.1S172 3.8 197 5.7' stroke-width='2.3'/%3E%3Cpath d='M10 7.6C62 5.5 118 8 191 6.2' stroke-width='1.1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
-  --serif: Newsreader, "Iowan Old Style", Georgia, serif;
-  --sans: Geist, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --serif: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
+  --sans: "Mona Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -50,7 +50,9 @@ aside {
 .logo { margin-left: -7px; gap: 5px; } /* the 30px mark bleeds 7px left so its centre sits on the 16px icon column, inside the clip box */
 .folded .logo { overflow: visible; }
 .folded .logo .label { display: none; }
-.logo .mark { flex: none; width: 30px; height: 30px; margin: -5px 0; display: grid; place-items: center; padding-bottom: 8px; font: italic 400 32px/1 var(--serif); color: var(--ink); } /* the mark is just a serif u */
+.logo .mark { flex: none; width: 22px; height: 22px; display: grid; color: var(--ink); }
+.logo .mark svg { width: 100%; height: 100%; }
+.logo .mark .star { fill: light-dark(#7f6ff0, #c9c2f7); }
 aside nav, .logo { overflow: hidden; } /* hidden labels must not stretch the folded rail */
 aside nav { display: grid; gap: 2px; }
 aside nav a { display: flex; align-items: center; gap: 12px; padding: 7px 0; color: var(--muted); transition: color .15s; }
@@ -321,3 +323,8 @@ footer a:hover { color: var(--ink); }
   .card:hover .slot rect, .card:focus-within .slot rect { opacity: 1; stroke-dasharray: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.pci { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.btn.small .pci { width: 14px; height: 14px; }
+.save { display: inline-flex; align-items: center; gap: 5px; }
+.save .pci { width: 13px; height: 13px; }
+.theme .pci { width: 14px; height: 14px; }
