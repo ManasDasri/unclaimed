@@ -47,7 +47,7 @@ aside {
   box-shadow: 0 1px 2px rgba(9, 17, 32, .04), 0 18px 48px -24px rgba(9, 17, 32, .28);
 }
 .logo { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; letter-spacing: -.02em; margin-bottom: 36px; }
-.logo { margin-left: -7px; gap: 5px; } /* the 30px mark bleeds 7px left so its centre sits on the 16px icon column, inside the clip box */
+.logo { margin-left: -3px; gap: 9px; } /* the 22px mark bleeds 3px left so its centre sits on the 16px icon column, and the label starts at 28px like the nav labels */
 .folded .logo { overflow: visible; }
 .folded .logo .label { display: none; }
 .logo .mark { flex: none; width: 22px; height: 22px; display: grid; color: var(--ink); }
