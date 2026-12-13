@@ -21,7 +21,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/explore-dark.jpg">
-  <img src="docs/explore-light.jpg" alt="The unclaimed explore page: a serif headline, a search bar and a grid of languages with issue counts">
+  <img src="docs/explore-light.jpg" alt="The unclaimed explore page: a pixel headline, a search bar and a grid of languages with issue counts">
 </picture>
 
 </div>
