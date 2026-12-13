@@ -7,18 +7,21 @@
 <meta name="description" content="Enter a GitHub username, get unclaimed open source issues in the languages you actually write.">
 <meta property="og:image" content="https://unclaimed.nyxenn.xyz/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Geist+Mono:wght@400;500&family=Mona+Sans:wght@400;500;600&display=swap">
 <script>try { const r = document.documentElement; r.dataset.theme = localStorage.getItem('theme') || ''; r.classList.toggle('folded', localStorage.getItem('folded') === '1') } catch {} /* before paint: no flash */</script>
+<link rel="stylesheet" href="popconui.css">
 <link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
 <div class="shell">
   <aside id="side">
-    <a class="logo" href="./" title="unclaimed"><span class="mark" aria-hidden="true">u</span><span class="label">unclaimed</span></a>
+    <a class="logo" href="./" title="unclaimed"><span class="mark"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M8 34V19A11 11 0 0 1 19 8h15M66 8h15a11 11 0 0 1 11 11v15M92 66v15a11 11 0 0 1-11 11H66M34 92H19A11 11 0 0 1 8 81V66" stroke="currentColor" stroke-width="8.5" stroke-linecap="round"/><path d="M50 22c2.9 14.6 10.5 22.2 27 28-16.5 5.8-24.1 13.4-27 28-2.9-14.6-10.5-22.2-27-28 16.5-5.8 24.1-13.4 27-28z" class="star"/></svg>
+</span><span class="label">unclaimed</span></a>
     <button class="fold" id="fold" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Fold sidebar  [ ]"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4.5 6 8l3.5 3.5"/></svg></button>
     <nav>
       <a href="./" title="Explore"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/></svg><span class="label">Explore</span></a>
@@ -38,14 +41,14 @@
     <p class="lead">Enter a GitHub username. We read the public repos and stars, work out which languages you actually write, and match them against the index.</p>
     <p class="lead">Three public API calls from your browser. Nothing is stored, nothing leaves this page.</p>
     <form class="actions" id="form">
-      <label class="cmd big"><span aria-hidden="true">github.com/</span><input id="u" placeholder="username" aria-label="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn primary" id="go">Scan ↗</button></label>
+      <label class="cmd big"><span aria-hidden="true">github.com/</span><input id="u" placeholder="username" aria-label="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn primary" id="go">Scan <span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><g class="pc pc-fly"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></g></svg></span></button></label>
     </form>
     <div id="out" aria-live="polite"></div>
 
     <footer class="mono">
       <span>unclaimed · built in the open</span>
       <span style="display:flex;gap:20px"><a href="https://github.com/ManasDasri/unclaimed">Source</a><a href="https://github.com/ManasDasri/unclaimed/issues">Feedback</a></span>
-      <p class="sig">Built by <span class="name" tabindex="0">KenX049<svg class="ring" width="0" height="0" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><filter id="graphite"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter><path fill="none" filter="url(#graphite)" pathLength="1" d="M97 8C78 1 24 2 9 13-3 23 9 39 52 41c40 2 66-8 62-22-3-11-28-15-55-14"/></svg></span><span class="tail"> with <span class="heart" aria-label="love">♥</span> and lots of coffee</span></p>
+      <p class="sig">Built by <a class="name" href="https://nyxenn.xyz">nyxenn<svg class="ring" width="0" height="0" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><filter id="graphite"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter><path fill="none" filter="url(#graphite)" pathLength="1" d="M97 8C78 1 24 2 9 13-3 23 9 39 52 41c40 2 66-8 62-22-3-11-28-15-55-14"/></svg></a><span class="tail"> with <span class="heart" aria-label="love">♥</span> and lots of coffee</span></p>
     </footer>
   </main>
 </div>

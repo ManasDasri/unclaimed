@@ -43,6 +43,7 @@ const safeUrl = u => u.startsWith('https://github.com/') ? u : '#'
 const hex = c => /^[0-9a-f]{6}$/i.test(c) ? c : '888888'
 
 // Your shortlist lives in this browser only. Lose the browser, lose the list; no accounts, no regrets.
+const saveLabel = on => `<span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><path class="pc pc-down" d="M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16L12 16.5l-5.5 4z"${on ? ' fill="currentColor"' : ''}/></svg></span>${on ? 'Saved' : 'Save'}`
 const readSaved = () => { try { return JSON.parse(localStorage.getItem('saved') || '[]') } catch { return [] } }
 export const saved = new Set(readSaved())
 export function toggleSave(u) {
@@ -54,7 +55,7 @@ export function toggleSave(u) {
 export const tagsOf = i => `<div class="tags">${i.g.slice(0, 3).map(([n, c]) =>
   `<span class="tag"><i style="background:#${hex(c)}"></i>${esc(n)}</span>`).join('')}</div>`
 export const metaOf = i => `<div class="meta mono"><span>${ago(i.d)}</span><span>${i.c} comment${i.c === 1 ? '' : 's'}</span>
-  <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saved.has(i.u) ? '■ Saved' : '□ Save'}</button></div>`
+  <button class="save" type="button" data-u="${esc(i.u)}" aria-pressed="${saved.has(i.u)}" aria-label="Save to shortlist">${saveLabel(saved.has(i.u))}</button></div>`
 // Our filters can't see everything (a PR that never says "fixes #123", a claim on Discord),
 // so say so on the card whenever there's a hint someone got there first.
 // Two tiers so the note stays rare enough to mean something (~9% amber, ~23% grey in practice).
@@ -83,7 +84,7 @@ export function interact(root, onSave = () => {}) {
   root.addEventListener('click', e => {
     const b = e.target.closest('.save'); if (!b) return
     const on = toggleSave(b.dataset.u)
-    b.setAttribute('aria-pressed', on); b.textContent = on ? '■ Saved' : '□ Save'
+    b.setAttribute('aria-pressed', on); b.innerHTML = saveLabel(on)
     onSave()
   })
   addEventListener('keydown', e => {
@@ -119,8 +120,8 @@ export const status = () => loadIndex().then(idx => {
 export function theme() {
   const btn = document.getElementById('theme'), root = document.documentElement
   const current = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-  const SUN = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>'
-  const MOON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg>'
+  const SUN = '<span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path class="pc pc-spin" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></span>'
+  const MOON = '<span class="popcon"><svg class="pci" viewBox="0 0 24 24" aria-hidden="true"><path class="pc pc-sway" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg></span>'
   const label = () => { btn.innerHTML = current() === 'dark' ? `${SUN}<span class="label">Light</span>` : `${MOON}<span class="label">Dark</span>` }
   btn.addEventListener('click', () => {
     root.dataset.theme = current() === 'dark' ? 'light' : 'dark'

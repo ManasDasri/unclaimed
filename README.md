@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="docs/logo.jpg" width="96" height="96" alt="unclaimed logo: a four-point star inside viewfinder brackets">
+
 # unclaimed
 
 **Open source issues nobody has claimed yet.**
