@@ -1,7 +1,3 @@
-<div align="center">
-
-<img src="docs/logo.jpg" width="96" height="96" alt="unclaimed logo: a serif u inside square brackets with an orange orbit">
-
 # unclaimed
 
 **Open source issues nobody has claimed yet.**
