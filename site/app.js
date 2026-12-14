@@ -82,7 +82,7 @@ export const card = i => `
   </div>
   <h3><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
   ${tagsOf(i)}${metaOf(i)}${riskOf(i)}
-  <svg class="slot" aria-hidden="true"><rect width="100%" height="100%" rx="14" ry="14"/></svg>
+  <span class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><svg viewBox="23 22 54 56"><path d="M50 22c2.9 14.6 10.5 22.2 27 28-16.5 5.8-24.1 13.4-27 28-2.9-14.6-10.5-22.2-27-28 16.5-5.8 24.1-13.4 27-28z"/></svg></span>
 </article>`
 
 // Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.

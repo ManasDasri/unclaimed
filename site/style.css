@@ -163,17 +163,16 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); transition: border-color .3s, box-shadow .3s, background-color .3s; animation: in .45s cubic-bezier(.2, .8, .2, 1) both; }
-/* hover: "claim the slot". A dashed outline marches round the card like an empty slot,
-   then the gaps close into a solid line. Claimed. (svg.slot comes from card() in app.js) */
-.slot { position: absolute; inset: -.5px; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; pointer-events: none; }
-.slot rect { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 5 7; opacity: 0; }
-.card:hover .slot rect, .card:focus-within .slot rect { animation: claim 1.1s cubic-bezier(.6, 0, .2, 1) forwards; }
-@keyframes claim {
-  0% { opacity: 0; stroke-dasharray: 5 7; stroke-dashoffset: 0; }
-  15% { opacity: 1; }
-  65% { stroke-dasharray: 5 7; stroke-dashoffset: -48; }
-  100% { opacity: 1; stroke-dasharray: 12 0; stroke-dashoffset: -60; }
-}
+/* hover: the logo's viewfinder. Its corner brackets close in on the card and the star pops out. (span.vf comes from card() in app.js) */
+.card:hover, .card:focus-within { border-color: transparent; }
+.vf { position: absolute; inset: -6px; pointer-events: none; }
+.vf i { position: absolute; width: 22px; height: 22px; border: 0 solid var(--blue); opacity: 0; transition: transform .38s cubic-bezier(.2, .9, .25, 1.25), opacity .2s; }
+.vf i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 12px; transform: translate(-10px, -10px); }
+.vf i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 12px; transform: translate(10px, -10px); }
+.vf i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 12px; transform: translate(-10px, 10px); }
+.vf i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 12px; transform: translate(10px, 10px); }
+.vf svg { position: absolute; top: 20px; right: -3px; width: 16px; height: 16px; fill: light-dark(#7f6ff0, #c9c2f7); opacity: 0; transform: scale(0) rotate(-90deg); transition: transform .45s .12s cubic-bezier(.2, .9, .25, 1.4), opacity .2s .12s; }
+.card:hover .vf > *, .card:focus-within .vf > * { opacity: 1; transform: none; }
 .card h3 a { outline: none; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; } /* whole card is the link */
 .card:has(h3 a:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -325,7 +324,6 @@ footer a:hover { color: var(--ink); }
 }
 .measuring *, .measuring *::before, .measuring *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .card:hover .slot rect, .card:focus-within .slot rect { opacity: 1; stroke-dasharray: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .pci { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
