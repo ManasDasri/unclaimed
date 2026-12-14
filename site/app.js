@@ -14,6 +14,15 @@ if (globalThis.document) for (const t of ['click', 'auxclick']) addEventListener
   }
 })
 
+// Footer visitor count, from GoatCounter's public counter. Hidden until there's a number.
+if (globalThis.document) fetch('https://unclaimed-nyxenn.goatcounter.com/counter/TOTAL.json')
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    const n = +String(d?.count ?? '').replace(/\D/g, ''), el = document.getElementById('visitors')
+    if (n && el) el.textContent = ` · ${n.toLocaleString('en')} visitor${n === 1 ? '' : 's'}`
+  })
+  .catch(() => {})
+
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 
 export const ago = (iso, now = Date.now()) => {
