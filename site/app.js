@@ -1,5 +1,11 @@
 // Shared bits for both pages. No framework: the whole app is a JSON file and a for-loop.
 
+// Outbound clicks (issues, repos, GitHub) are GoatCounter events: one path per link, with unique visitors.
+if (globalThis.document) for (const t of ['click', 'auxclick']) addEventListener(t, e => {
+  const a = e.target.closest?.('a[href^="http"]')
+  if (a && a.host !== location.host) window.goatcounter?.count?.({ path: a.href, title: a.textContent.trim(), event: true })
+})
+
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 
 export const ago = (iso, now = Date.now()) => {
