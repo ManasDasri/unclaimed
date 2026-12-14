@@ -139,7 +139,7 @@ repo:… sort:created-desc</pre>
 </div>
 
 <script type="module">
-import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, riskOf, safeUrl, short } from './app.js?v=dev'
+import { loadIndex, filter, card, esc, status, theme, fold, interact, countUp, saved, tagsOf, metaOf, riskOf, safeUrl, short, track } from './app.js?v=dev'
 
 // "Show more" after 7 rows of the folded-sidebar grid. With the sidebar open the batch
 // rounds up to whole rows, so the last row is never half empty.
@@ -217,12 +217,13 @@ try {
 for (const [id, key] of [['langs', 'lang'], ['kind', 'kind']]) $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return
   state[key] = b.dataset.v; press($(id), b.dataset.v); render()
+  track('feed_filter_changed', { filter: key, value: b.dataset.v || 'all', result_count: results.length })
   if (id === 'langs') $('feed').scrollIntoView({ behavior: 'smooth' })
 })
 let t
 $('q').addEventListener('input', e => {
   clearTimeout(t)
-  t = setTimeout(() => { state.q = e.target.value; render() }, 150)
+  t = setTimeout(() => { state.q = e.target.value; render(); if (state.q) track('issues_searched', { query_length: state.q.length, result_count: results.length }) }, 150)
 })
 $('q').addEventListener('keydown', e => e.key === 'Enter' && $('feed').scrollIntoView({ behavior: 'smooth' }))
 
@@ -241,7 +242,7 @@ function openSort(open) {
   $('sortBtn').setAttribute('aria-expanded', open)
   if (open) { active = SORT.findIndex(li => li.dataset.v === state.sort); paintSort(); $('sortList').focus() }
 }
-function chooseSort(n) { state.sort = SORT[n].dataset.v; openSort(false); $('sortBtn').focus(); paintSort(); render() }
+function chooseSort(n) { state.sort = SORT[n].dataset.v; openSort(false); $('sortBtn').focus(); paintSort(); render(); track('feed_sort_changed', { sort: state.sort }) }
 $('sortBtn').addEventListener('click', () => openSort(!$('sortPicker').classList.contains('open')))
 $('sortBtn').addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); openSort(true) } })
 $('sortList').addEventListener('click', e => { const li = e.target.closest('li'); if (li) chooseSort(SORT.indexOf(li)) })
@@ -254,7 +255,7 @@ $('sortList').addEventListener('keydown', e => {
 })
 document.addEventListener('pointerdown', e => { if (!$('sortPicker').contains(e.target)) openSort(false) })
 paintSort()
-$('more').addEventListener('click', more)
+$('more').addEventListener('click', () => { more(); track('more_issues_requested', { shown_count: shown, total_count: results.length }) })
 addEventListener('keydown', e => {
   if (e.target.matches('input, select') || e.target.closest('[role=listbox]') || e.metaKey || e.ctrlKey) return
   if (e.key === '/') { e.preventDefault(); $('q').focus() }
@@ -267,6 +268,7 @@ let reelTimer
 function surprise() {
   const pool = results.length ? results : all
   if (!pool.length) return
+  track('surprise_me_rolled', { pool_size: pool.length, lang: state.lang || 'all', kind: state.kind || 'all' })
   clearTimeout(reelTimer) // rolling again mid-spin restarts, never stacks
   const pick = () => pool[Math.floor(Math.random() * pool.length)]
   const final = pick(), dlg = $('pick')

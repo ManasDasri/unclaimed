@@ -9,6 +9,7 @@ posthog.init('phc_rq26aWeNeZuRwE5P2scQEMN6G4msCvVxQTmw4YNjmXP9', {
   defaults: '2026-08-30',
   persistence: yes ? 'localStorage+cookie' : 'memory',
   disable_session_recording: !yes,
+  capture_exceptions: true,
 })
 
 function choose(ok) {

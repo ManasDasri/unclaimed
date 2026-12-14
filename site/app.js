@@ -1,9 +1,17 @@
 // Shared bits for both pages. No framework: the whole app is a JSON file and a for-loop.
 
+// PostHog capture; a no-op under Node (test.mjs) or when the snippet hasn't loaded.
+export const track = (event, props) => { try { globalThis.posthog?.capture?.(event, props) } catch {} }
+
 // Outbound clicks (issues, repos, GitHub) are GoatCounter events: one path per link, with unique visitors.
 if (globalThis.document) for (const t of ['click', 'auxclick']) addEventListener(t, e => {
   const a = e.target.closest?.('a[href^="http"]')
-  if (a && a.host !== location.host) window.goatcounter?.count?.({ path: a.href, title: a.textContent.trim(), event: true })
+  if (a && a.host !== location.host) {
+    window.goatcounter?.count?.({ path: a.href, title: a.textContent.trim(), event: true })
+    const card = a.closest('.card')
+    if (card && a.closest('h3')) track('issue_link_clicked', { issue_url: a.href, repo: card.querySelector('.repo')?.textContent, source: 'card' })
+    else track('outbound_link_clicked', { link_url: a.href, link_host: a.host, source: a.id === 'go' ? 'surprise_me' : 'page' })
+  }
 })
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -91,6 +99,7 @@ export function interact(root, onSave = () => {}) {
     const b = e.target.closest('.save'); if (!b) return
     const on = toggleSave(b.dataset.u)
     b.setAttribute('aria-pressed', on); b.innerHTML = saveLabel(on)
+    track(on ? 'issue_saved' : 'issue_unsaved', { issue_url: b.dataset.u, saved_count: saved.size })
     onSave()
   })
   addEventListener('keydown', e => {
