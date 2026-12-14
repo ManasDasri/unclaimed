@@ -56,7 +56,7 @@
 </div>
 
 <script type="module">
-import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact } from './app.js?v=dev'
+import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact, track } from './app.js?v=dev'
 
 const $ = id => document.getElementById(id)
 const VALID = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i // GitHub's own username rules
@@ -84,7 +84,8 @@ const cells = pct => `<span class="cells">${Array.from({ length: 20 }, (_, i) =>
   `<i class="${i < Math.round(pct / 5) ? 'on' : ''}" style="animation-delay:${i * 30}ms"></i>`).join('')}</span>`
 
 async function scan(name) {
-  if (!VALID.test(name)) { $('out').innerHTML = '<p class="error"><span class="mono">invalid username</span>That doesn\'t look like a GitHub username.</p>'; return }
+  track('github_scan_submitted', { valid_username: VALID.test(name) })
+  if (!VALID.test(name)) { track('github_scan_failed', { reason: 'invalid_username' }); $('out').innerHTML = '<p class="error"><span class="mono">invalid username</span>That doesn\'t look like a GitHub username.</p>'; return }
   $('go').disabled = true
   $('out').innerHTML = '<div class="grid" style="margin-top:72px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'
   history.replaceState(null, '', `?u=${encodeURIComponent(name)}`)
@@ -126,7 +127,9 @@ async function scan(name) {
       ${perLang.map(([lang, items]) => section(`Because you write ${esc(lang)}`, items,
         `./?lang=${encodeURIComponent(lang)}${kind ? `&kind=${kind}` : ''}&sort=quiet#feed`)).join('')}
       ${!langs.length ? section('Start anywhere', idx.issues.filter(i => i.k.includes('first')).slice(0, 9), './?kind=first#feed') : ''}`
+    track('github_scan_completed', { language_count: langs.length, top_languages: langs.slice(0, 3).map(l => l.lang), is_newcomer: fresh, starred_match_count: fromStars.length })
   } catch (e) {
+    track('github_scan_failed', { reason: 'error', error_message: String(e.message).slice(0, 80) })
     $('out').innerHTML = `<p class="error"><span class="mono">scan failed</span>${esc(e.message)}</p>`
   } finally {
     $('go').disabled = false
