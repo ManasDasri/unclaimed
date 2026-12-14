@@ -294,8 +294,25 @@ dialog::backdrop { background: color-mix(in srgb, var(--ink) 25%, transparent); 
 footer { margin-top: 128px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 footer a { color: var(--muted); }
 footer a:hover { color: var(--ink); }
-.consent { position: fixed; z-index: 50; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 40px)); padding: 16px 18px; border: 1.5px solid var(--ink); border-radius: var(--r-lg); background: var(--bg); color: var(--ink); box-shadow: 5px 5px 0 light-dark(#091120, #4a76ff); font-size: 13.5px; line-height: 1.5; animation: in .35s cubic-bezier(.2, .8, .2, 1); }
-.consent div { display: flex; gap: 10px; margin-top: 12px; }
+.consent { position: fixed; z-index: 50; right: 20px; bottom: 20px; width: min(400px, calc(100vw - 40px)); display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 18px 20px 18px 18px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: var(--r-lg); color: var(--ink); box-shadow: 6px 6px 0 light-dark(#091120, #4a76ff); font-size: 13.5px; line-height: 1.55;
+  background: radial-gradient(light-dark(rgba(127, 111, 240, .35), rgba(201, 194, 247, .22)) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--bg);
+  background-clip: padding-box; animation: consent-in .5s cubic-bezier(.2, .9, .25, 1.2) both; }
+.consent::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(200deg, transparent 0 18%, var(--bg) 52%); }
+.consent { isolation: isolate; }
+.consent h2 { font: 400 22px/1 var(--serif); letter-spacing: -.01em; margin: 2px 0 8px; }
+.consent p { color: var(--muted); }
+.consent-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cookie { width: 52px; height: 52px; shape-rendering: crispEdges; animation: wobble 2.4s .6s ease-in-out infinite; }
+.cookie .ink { fill: var(--blue); transform: translate(.6px, .6px); opacity: .9; }
+.cookie .dough { fill: light-dark(#d39a55, #e0ab68); }
+.cookie .chips { fill: light-dark(#4a2a12, #3b2210); }
+.consent.ate .cookie { animation: gulp .3s ease-in forwards; }
+.consent.ate, .consent.gone { animation: consent-out .4s .12s cubic-bezier(.5, 0, .75, 0) forwards; }
+@keyframes consent-in { from { opacity: 0; transform: translateY(24px) rotate(1.5deg); } }
+@keyframes consent-out { to { opacity: 0; transform: translateY(30px); } }
+@keyframes wobble { 0%, 80%, 100% { transform: rotate(0); } 86% { transform: rotate(-8deg); } 93% { transform: rotate(6deg); } }
+@keyframes gulp { 40% { transform: scale(1.15); } to { transform: scale(0) rotate(90deg); } }
+@media (max-width: 520px) { .consent { right: 12px; left: 12px; bottom: 12px; width: auto; } .cookie { width: 40px; height: 40px; } }
 
 /* the signature: pencil underline, a ring that draws itself on hover, then the credits write in */
 .sig { flex-basis: 100%; margin: 28px 0 8px; font: 400 13px/1.4 var(--sans); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
