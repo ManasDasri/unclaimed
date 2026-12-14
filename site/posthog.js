@@ -4,7 +4,7 @@
 
 const consent = () => { try { return localStorage.getItem('consent') } catch { return null } }
 const yes = consent() === 'yes'
-posthog.init('phc_REPLACE_ME', {
+posthog.init('phc_rq26aWeNeZuRwE5P2scQEMN6G4msCvVxQTmw4YNjmXP9', {
   api_host: 'https://eu.i.posthog.com',
   defaults: '2026-08-30',
   persistence: yes ? 'localStorage+cookie' : 'memory',
