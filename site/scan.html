@@ -17,6 +17,14 @@
 <link rel="stylesheet" href="popconui.css">
 <link rel="stylesheet" href="style.css?v=dev">
 <script data-goatcounter="https://unclaimed-nyxenn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init Rr Mr fi Or Ar ti Cr Fr capture Pr calculateEventProperties Lr register register_once register_for_session unregister unregister_for_session Gr getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty qr Br createPersonProfile xr Ir opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Dr debug M Nr getPageViewId captureTraceFeedback captureTraceMetric Tr".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_rq26aWeNeZuRwE5P2scQEMN6G4msCvVxQTmw4YNjmXP9', {
+        api_host: 'https://eu.i.posthog.com',
+        defaults: '2026-01-30',
+        capture_exceptions: true
+    })
+</script>
 </head>
 <body>
 <div class="shell">
@@ -55,7 +63,7 @@
 </div>
 
 <script type="module">
-import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact } from './app.js?v=dev'
+import { loadIndex, card, topLangs, isFresh, esc, status, theme, fold, interact, track } from './app.js?v=dev'
 
 const $ = id => document.getElementById(id)
 const VALID = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i // GitHub's own username rules
@@ -83,7 +91,8 @@ const cells = pct => `<span class="cells">${Array.from({ length: 20 }, (_, i) =>
   `<i class="${i < Math.round(pct / 5) ? 'on' : ''}" style="animation-delay:${i * 30}ms"></i>`).join('')}</span>`
 
 async function scan(name) {
-  if (!VALID.test(name)) { $('out').innerHTML = '<p class="error"><span class="mono">invalid username</span>That doesn\'t look like a GitHub username.</p>'; return }
+  track('github_scan_submitted', { valid_username: VALID.test(name) })
+  if (!VALID.test(name)) { track('github_scan_failed', { reason: 'invalid_username' }); $('out').innerHTML = '<p class="error"><span class="mono">invalid username</span>That doesn\'t look like a GitHub username.</p>'; return }
   $('go').disabled = true
   $('out').innerHTML = '<div class="grid" style="margin-top:72px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'
   history.replaceState(null, '', `?u=${encodeURIComponent(name)}`)
@@ -125,7 +134,9 @@ async function scan(name) {
       ${perLang.map(([lang, items]) => section(`Because you write ${esc(lang)}`, items,
         `./?lang=${encodeURIComponent(lang)}${kind ? `&kind=${kind}` : ''}&sort=quiet#feed`)).join('')}
       ${!langs.length ? section('Start anywhere', idx.issues.filter(i => i.k.includes('first')).slice(0, 9), './?kind=first#feed') : ''}`
+    track('github_scan_completed', { language_count: langs.length, top_languages: langs.slice(0, 3).map(l => l.lang), is_newcomer: fresh, starred_match_count: fromStars.length })
   } catch (e) {
+    track('github_scan_failed', { reason: 'error', error_message: String(e.message).slice(0, 80) })
     $('out').innerHTML = `<p class="error"><span class="mono">scan failed</span>${esc(e.message)}</p>`
   } finally {
     $('go').disabled = false

@@ -2,6 +2,7 @@
 // Runs in CI every few hours. Visitors never touch the GitHub API for browsing,
 // so their rate limits stay as pristine as a fresh `git init`.
 import { writeFileSync } from 'node:fs'
+import { plog, shutdownLogs } from './posthog-logs.mjs'
 
 export const LANGS = ['JavaScript', 'TypeScript', 'Python', 'Go', 'Rust', 'Java', 'C++', 'C', 'C#',
   'Ruby', 'PHP', 'Kotlin', 'Swift', 'Dart', 'Shell']
@@ -78,6 +79,7 @@ async function gql(query, variables, pick = d => d?.search) {
     await sleep(1200) // be the polite crawler you wish to see in the world
     if (res.ok && pick(body.data)) return pick(body.data) // partial data (a deleted issue) is still data
     console.warn(`retry ${attempt}:`, res.status, body.errors?.[0]?.message ?? body.message)
+    plog.warn('github_query_retry', { attempt, status: res.status })
     await sleep(20_000 * (attempt + 1)) // secondary rate limits want you to go touch grass
   }
   return null // one flaky query shouldn't sink the whole index
@@ -94,6 +96,7 @@ async function reposFor(lang, since) {
 
 async function main() {
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN missing. GitHub does not take IOUs.')
+  plog.info('crawl_started', { language_count: LANGS.length })
   const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10) // dead repos don't review PRs
   const byUrl = new Map(), byId = new Map()
   for (const lang of LANGS) {
@@ -150,6 +153,7 @@ async function write(idx) {
     at: idx.at,
   }))
   console.log(`wrote ${idx.issues.length} issues. go forth and PR.`)
+  plog.info('crawl_completed', { issue_count: idx.issues.length, repo_count: new Set(idx.issues.map(i => i.r)).size })
 }
 
 // Code-only deploys reuse the live index instead of re-crawling for 15 minutes.
@@ -160,11 +164,17 @@ async function reuse() {
     const idx = await fetch(LIVE).then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
     idx.issues = idx.issues.filter(i => i.k.length && !isBusy(i.g.map(g => g[0])))
     console.log(`reusing live index from ${idx.at}`)
+    plog.info('live_index_reused', { issue_count: idx.issues.length })
     await write(idx)
   } catch (e) {
     console.warn(`live index unavailable (${e.message}), crawling instead`)
+    plog.warn('live_index_unavailable_crawling_instead')
     await main()
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.argv.includes('--reuse') ? reuse() : main()
+if (import.meta.url === `file://${process.argv[1]}`) {
+  ;(process.argv.includes('--reuse') ? reuse() : main())
+    .catch(e => { plog.error('crawl_failed', { error_type: e?.name ?? 'Error' }); throw e })
+    .finally(() => shutdownLogs())
+}
