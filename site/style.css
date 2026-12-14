@@ -163,13 +163,19 @@ h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02e
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); transition: border-color .3s, box-shadow .3s, background-color .3s; animation: in .45s cubic-bezier(.2, .8, .2, 1) both; }
-/* hover: riso ink. Halftone floods in from the edge the pointer entered, fading as it spreads,
-   and drains out the edge it leaves by. Edges come from interact() in app.js; keyboard focus floods up from the bottom. */
+/* hover: riso ink. A blob of halftone (three soft circles, so the edge wobbles) grows from where the pointer
+   came in, densest there, and slides out after it when it leaves. Points come from interact() in app.js. */
+@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --x { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
+@property --y { syntax: "<length-percentage>"; inherits: true; initial-value: 100%; }
 .card { isolation: isolate; }
 .card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(color-mix(in srgb, var(--blue) 30%, transparent) 1.1px, transparent 1.6px) 0 0 / 5px 5px;
-  mask: linear-gradient(var(--ink-dir, to top), #000, transparent 75%); clip-path: var(--ink-clip, inset(100% 0 0 0)); transition: clip-path .5s cubic-bezier(.2, .8, .2, 1); }
-.card.inked::before, .card:focus-within::before { clip-path: inset(0); }
+  background: radial-gradient(color-mix(in srgb, var(--blue) 18%, transparent) 1px, transparent 1.5px) 0 0 / 5px 5px;
+  mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000, rgb(0 0 0 / .55) 45%, transparent 70%),
+    radial-gradient(circle calc(var(--r) * .62) at calc(var(--x) + 9%) calc(var(--y) - 14%), #000, transparent 70%),
+    radial-gradient(circle calc(var(--r) * .55) at calc(var(--x) - 11%) calc(var(--y) + 12%), #000, transparent 70%);
+  transition: --r .7s cubic-bezier(.2, .8, .2, 1), --x .55s cubic-bezier(.3, .6, .3, 1), --y .55s cubic-bezier(.3, .6, .3, 1); }
+.card.inked::before, .card:focus-within::before { --r: 620px; }
 .card.ink-reset::before { transition: none; }
 .card.inked, .card:focus-within { border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); }
 .card h3 a { outline: none; }
