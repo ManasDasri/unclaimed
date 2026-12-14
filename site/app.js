@@ -90,11 +90,29 @@ export const card = i => `
   </div>
   <h3><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
   ${tagsOf(i)}${metaOf(i)}${riskOf(i)}
-  <span class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><svg viewBox="23 22 54 56"><path d="M50 22c2.9 14.6 10.5 22.2 27 28-16.5 5.8-24.1 13.4-27 28-2.9-14.6-10.5-22.2-27-28 16.5-5.8 24.1-13.4 27-28z"/></svg></span>
 </article>`
 
 // Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.
+// Ink floods in from the edge the pointer came through and drains out the edge it leaves by.
+const EDGE = { top: ['to bottom', 'inset(0 0 100% 0)'], right: ['to left', 'inset(0 0 0 100%)'], bottom: ['to top', 'inset(100% 0 0 0)'], left: ['to right', 'inset(0 100% 0 0)'] }
+function edge(el, e) {
+  const r = el.getBoundingClientRect()
+  const d = { top: e.clientY - r.top, right: r.right - e.clientX, bottom: r.bottom - e.clientY, left: e.clientX - r.left }
+  return Object.keys(d).reduce((a, b) => d[a] <= d[b] ? a : b)
+}
+
 export function interact(root, onSave = () => {}) {
+  root.addEventListener('pointerover', e => {
+    const c = e.target.closest('.card'); if (!c || c.contains(e.relatedTarget)) return
+    const [dir, clip] = EDGE[edge(c, e)]
+    c.style.setProperty('--ink-dir', dir); c.style.setProperty('--ink-clip', clip)
+    c.classList.add('ink-reset'); c.classList.remove('inked'); void c.offsetWidth
+    c.classList.remove('ink-reset'); c.classList.add('inked')
+  })
+  root.addEventListener('pointerout', e => {
+    const c = e.target.closest('.card'); if (!c || c.contains(e.relatedTarget)) return
+    c.style.setProperty('--ink-clip', EDGE[edge(c, e)][1]); c.classList.remove('inked')
+  })
   root.addEventListener('click', e => {
     const b = e.target.closest('.save'); if (!b) return
     const on = toggleSave(b.dataset.u)
