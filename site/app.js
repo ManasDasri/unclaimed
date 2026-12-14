@@ -102,25 +102,18 @@ export const card = i => `
 </article>`
 
 // Save clicks, cursor spotlight, j/k/s keys. One listener each, however many cards.
-// Ink floods in from the edge the pointer came through and drains out the edge it leaves by.
-const EDGE = { top: ['to bottom', 'inset(0 0 100% 0)'], right: ['to left', 'inset(0 0 0 100%)'], bottom: ['to top', 'inset(100% 0 0 0)'], left: ['to right', 'inset(0 100% 0 0)'] }
-function edge(el, e) {
-  const r = el.getBoundingClientRect()
-  const d = { top: e.clientY - r.top, right: r.right - e.clientX, bottom: r.bottom - e.clientY, left: e.clientX - r.left }
-  return Object.keys(d).reduce((a, b) => d[a] <= d[b] ? a : b)
-}
+// Ink grows as a blob from where the pointer came in, and slides out after it through where it leaves.
+const at = (c, e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', `${e.clientX - r.left}px`); c.style.setProperty('--y', `${e.clientY - r.top}px`) }
 
 export function interact(root, onSave = () => {}) {
   root.addEventListener('pointerover', e => {
     const c = e.target.closest('.card'); if (!c || c.contains(e.relatedTarget)) return
-    const [dir, clip] = EDGE[edge(c, e)]
-    c.style.setProperty('--ink-dir', dir); c.style.setProperty('--ink-clip', clip)
-    c.classList.add('ink-reset'); c.classList.remove('inked'); void c.offsetWidth
+    c.classList.add('ink-reset'); c.classList.remove('inked'); at(c, e); void c.offsetWidth
     c.classList.remove('ink-reset'); c.classList.add('inked')
   })
   root.addEventListener('pointerout', e => {
     const c = e.target.closest('.card'); if (!c || c.contains(e.relatedTarget)) return
-    c.style.setProperty('--ink-clip', EDGE[edge(c, e)][1]); c.classList.remove('inked')
+    at(c, e); c.classList.remove('inked')
   })
   root.addEventListener('click', e => {
     const b = e.target.closest('.save'); if (!b) return
