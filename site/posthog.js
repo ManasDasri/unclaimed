@@ -27,13 +27,13 @@ const COOKIE = `<svg class="cookie" viewBox="-1 -1 14 14" aria-hidden="true"><pa
 
 function ask() {
   if (document.querySelector('.consent')) return
-  document.body.insertAdjacentHTML('beforeend', `<section class="consent" role="dialog" aria-labelledby="consent-t">
-  ${COOKIE}
-  <div>
+  document.body.insertAdjacentHTML('beforeend', `<section class="consent" role="dialog" aria-labelledby="consent-t"><div class="ticket">
+  <span class="stub">${COOKIE}</span>
+  <div class="ticket-body">
     <h2 id="consent-t">Cookie?</h2>
-    <p>Say yes and I can see how people use unclaimed, replays included. Anything you type stays hidden. Say no and you're counted anonymously, with nothing saved.</p>
-    <div class="consent-do"><button class="btn small primary" type="button" data-ok>Sure, have one</button><button class="btn small" type="button">No thanks</button></div>
-  </div></section>`)
+    <p>Lets me watch session replays to make unclaimed better. Typing stays hidden.</p>
+    <div class="consent-do"><button class="btn small primary" type="button" data-ok>Sure</button><button class="btn small" type="button">No thanks</button></div>
+  </div></div></section>`)
   document.querySelector('.consent').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.hasAttribute('data-ok')) })
 }
 
