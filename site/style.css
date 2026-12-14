@@ -295,6 +295,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--ink) 25%, transparent); 
 footer { margin-top: 128px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 footer a { color: var(--muted); }
 footer a:hover { color: var(--ink); }
+.consent { position: fixed; z-index: 50; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 40px)); padding: 16px 18px; border: 1.5px solid var(--ink); border-radius: var(--r-lg); background: var(--bg); color: var(--ink); box-shadow: 5px 5px 0 light-dark(#091120, #4a76ff); font-size: 13.5px; line-height: 1.5; animation: in .35s cubic-bezier(.2, .8, .2, 1); }
+.consent div { display: flex; gap: 10px; margin-top: 12px; }
 
 /* the signature: pencil underline, a ring that draws itself on hover, then the credits write in */
 .sig { flex-basis: 100%; margin: 28px 0 8px; font: 400 13px/1.4 var(--sans); letter-spacing: -.01em; text-transform: none; color: var(--muted); }
